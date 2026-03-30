@@ -20,11 +20,16 @@ namespace VRNavigator.Editor
         public static void GenerateProps()
         {
             string dir = "Assets/Resources/Decorations";
+            string matDir = "Assets/Resources/Decorations/Materials";
             if (!Directory.Exists(dir))
             {
                 Directory.CreateDirectory(dir);
-                AssetDatabase.Refresh();
             }
+            if (!Directory.Exists(matDir))
+            {
+                Directory.CreateDirectory(matDir);
+            }
+            AssetDatabase.Refresh();
 
             GeneratePlantPrefab(dir);
             GenerateBenchPrefab(dir);
@@ -43,23 +48,13 @@ namespace VRNavigator.Editor
         private static void GeneratePlantPrefab(string dir)
         {
             GameObject root = new GameObject("Plant_Prefab");
+            string matDir = dir + "/Materials";
 
-            // Materials
-            Material potMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            potMat.color = new Color(0.85f, 0.85f, 0.82f); // Cerámica
-            potMat.SetFloat("_Smoothness", 0.6f);
-
-            Material dirtMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            dirtMat.color = new Color(0.15f, 0.1f, 0.05f);
-            dirtMat.SetFloat("_Smoothness", 0f);
-
-            Material leafMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            leafMat.color = new Color(0.18f, 0.45f, 0.25f);
-            leafMat.SetFloat("_Smoothness", 0.1f);
-
-            Material leafDarkMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            leafDarkMat.color = new Color(0.12f, 0.35f, 0.18f);
-            leafDarkMat.SetFloat("_Smoothness", 0.1f);
+            // Materials — saved as separate assets to prevent magenta at runtime
+            Material potMat = SaveMat(matDir, "Plant_Pot", new Color(0.85f, 0.85f, 0.82f), 0.6f);
+            Material dirtMat = SaveMat(matDir, "Plant_Dirt", new Color(0.15f, 0.1f, 0.05f), 0f);
+            Material leafMat = SaveMat(matDir, "Plant_Leaf", new Color(0.18f, 0.45f, 0.25f), 0.1f);
+            Material leafDarkMat = SaveMat(matDir, "Plant_LeafDark", new Color(0.12f, 0.35f, 0.18f), 0.1f);
 
             // Maceta
             GameObject pot = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -116,14 +111,9 @@ namespace VRNavigator.Editor
             GameObject root = new GameObject("Bench_Prefab");
 
             // Materials
-            Material woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            woodMat.color = new Color(0.6f, 0.35f, 0.15f); // Roble claro cálido
-            woodMat.SetFloat("_Smoothness", 0.4f);
-
-            Material metalMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            metalMat.color = new Color(0.2f, 0.2f, 0.25f); // Acero oscuro
-            metalMat.SetFloat("_Metallic", 0.8f);
-            metalMat.SetFloat("_Smoothness", 0.7f);
+            string matDir = dir + "/Materials";
+            Material woodMat = SaveMat(matDir, "Bench_Wood", new Color(0.6f, 0.35f, 0.15f), 0.4f);
+            Material metalMat = SaveMat(matDir, "Bench_Metal", new Color(0.2f, 0.2f, 0.25f), 0.7f, 0.8f);
 
             // Tablones
             CreateBenchPart(root.transform, "SeatFront", new Vector3(0, 0.45f, 0.15f), new Vector3(2.0f, 0.08f, 0.28f), woodMat);
@@ -164,14 +154,10 @@ namespace VRNavigator.Editor
         private static void GenerateTrashBinPrefab(string dir)
         {
             GameObject root = new GameObject("TrashBin_Prefab");
-            Material metalMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.2f, 0.2f, 0.25f) };
-            metalMat.SetFloat("_Metallic", 0.7f); metalMat.SetFloat("_Smoothness", 0.6f);
-            
-            Material blueBand = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.1f, 0.5f, 0.8f) };
-            blueBand.SetFloat("_Smoothness", 0.4f);
-
-            Material blackHole = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = Color.black };
-            blackHole.SetFloat("_Smoothness", 0);
+            string matDir = dir + "/Materials";
+            Material metalMat = SaveMat(matDir, "Trash_Metal", new Color(0.2f, 0.2f, 0.25f), 0.6f, 0.7f);
+            Material blueBand = SaveMat(matDir, "Trash_Band", new Color(0.1f, 0.5f, 0.8f), 0.4f);
+            Material blackHole = SaveMat(matDir, "Trash_Hole", Color.black, 0f);
 
             var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             body.name = "Body"; body.transform.SetParent(root.transform);
@@ -201,16 +187,15 @@ namespace VRNavigator.Editor
         private static void GeneratePedestalPrefab(string dir)
         {
             GameObject root = new GameObject("Pedestal_Prefab");
-            Material woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.1f, 0.1f, 0.12f) };
-            woodMat.SetFloat("_Smoothness", 0.8f);
+            string matDir = dir + "/Materials";
+            Material woodMat = SaveMat(matDir, "Pedestal_Body", new Color(0.1f, 0.1f, 0.12f), 0.8f);
+            Material baseMat = SaveMat(matDir, "Pedestal_Gold", new Color(0.8f, 0.6f, 0.1f), 0.8f, 0.9f);
 
-            Material baseMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.8f, 0.6f, 0.1f) };
-            baseMat.SetFloat("_Metallic", 0.9f); baseMat.SetFloat("_Smoothness", 0.8f);
-
-            Material glassMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.7f, 0.9f, 1f, 0.2f) };
-            glassMat.SetFloat("_Metallic", 0.1f); glassMat.SetFloat("_Smoothness", 0.95f);
+            // Glass material needs special handling for transparency
+            Material glassMat = SaveMat(matDir, "Pedestal_Glass", new Color(0.7f, 0.9f, 1f, 0.2f), 0.95f, 0.1f);
             glassMat.SetFloat("_Surface", 1); // Transparent
             glassMat.renderQueue = 3000;
+            EditorUtility.SetDirty(glassMat);
 
             var pillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
             pillar.transform.SetParent(root.transform); pillar.transform.localPosition = new Vector3(0, 0.5f, 0);
@@ -247,11 +232,9 @@ namespace VRNavigator.Editor
         private static void GenerateStanchionPrefab(string dir)
         {
             GameObject root = new GameObject("Stanchion_Prefab");
-            Material chrome = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.8f, 0.8f, 0.85f) };
-            chrome.SetFloat("_Metallic", 1f); chrome.SetFloat("_Smoothness", 0.9f);
-
-            Material rope = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.8f, 0.1f, 0.2f) };
-            rope.SetFloat("_Smoothness", 0.1f);
+            string matDir = dir + "/Materials";
+            Material chrome = SaveMat(matDir, "Stanchion_Chrome", new Color(0.8f, 0.8f, 0.85f), 0.9f, 1f);
+            Material rope = SaveMat(matDir, "Stanchion_Rope", new Color(0.8f, 0.1f, 0.2f), 0.1f);
 
             var bse = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             bse.transform.SetParent(root.transform); bse.transform.localPosition = new Vector3(0, 0.02f, 0);
@@ -290,12 +273,9 @@ namespace VRNavigator.Editor
         private static void GenerateWallLampPrefab(string dir)
         {
             GameObject root = new GameObject("WallLamp_Prefab");
-            Material darkMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.1f, 0.1f, 0.1f) };
-            darkMat.SetFloat("_Smoothness", 0.5f);
-
-            Material emMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(1f, 0.95f, 0.8f) };
-            emMat.EnableKeyword("_EMISSION");
-            emMat.SetColor("_EmissionColor", new Color(1f, 0.95f, 0.8f) * 2f);
+            string matDir = dir + "/Materials";
+            Material darkMat = SaveMat(matDir, "Lamp_Dark", new Color(0.1f, 0.1f, 0.1f), 0.5f);
+            Material emMat = SaveEmissiveMat(matDir, "Lamp_Glow", new Color(1f, 0.95f, 0.8f), 2f);
 
             var core = GameObject.CreatePrimitive(PrimitiveType.Cube);
             core.transform.SetParent(root.transform); core.transform.localPosition = new Vector3(0, 0, 0.05f);
@@ -314,15 +294,10 @@ namespace VRNavigator.Editor
         private static void GeneratePlanterPrefab(string dir)
         {
             GameObject root = new GameObject("Planter_Prefab");
-            
-            Material concreteMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.7f, 0.7f, 0.7f) };
-            concreteMat.SetFloat("_Smoothness", 0.1f);
-            
-            Material dirtMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.15f, 0.1f, 0.05f) };
-            dirtMat.SetFloat("_Smoothness", 0f);
-
-            Material leafMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.15f, 0.5f, 0.2f) };
-            leafMat.SetFloat("_Smoothness", 0.1f);
+            string matDir = dir + "/Materials";
+            Material concreteMat = SaveMat(matDir, "Planter_Concrete", new Color(0.7f, 0.7f, 0.7f), 0.1f);
+            Material dirtMat = SaveMat(matDir, "Planter_Dirt", new Color(0.15f, 0.1f, 0.05f), 0f);
+            Material leafMat = SaveMat(matDir, "Planter_Leaf", new Color(0.15f, 0.5f, 0.2f), 0.1f);
 
             // Concrete Rectangular Box
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -356,13 +331,11 @@ namespace VRNavigator.Editor
         private static void GenerateUCRSignPrefab(string dir)
         {
             GameObject root = new GameObject("UCRSign_Prefab");
+            string matDir = dir + "/Materials";
 
             // UCR Blue/Gold
-            Material blueUCR = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.0f, 0.35f, 0.65f) };
-            blueUCR.SetFloat("_Metallic", 0.4f); blueUCR.SetFloat("_Smoothness", 0.8f);
-            
-            Material goldUCR = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.9f, 0.7f, 0.1f) };
-            goldUCR.SetFloat("_Metallic", 0.8f); goldUCR.SetFloat("_Smoothness", 0.7f);
+            Material blueUCR = SaveMat(matDir, "UCR_Blue", new Color(0.0f, 0.35f, 0.65f), 0.8f, 0.4f);
+            Material goldUCR = SaveMat(matDir, "UCR_Gold", new Color(0.9f, 0.7f, 0.1f), 0.7f, 0.8f);
 
             // Make U
             float tk = 0.2f; // thickness
@@ -404,6 +377,55 @@ namespace VRNavigator.Editor
             part.GetComponent<Renderer>().sharedMaterial = mat;
             DestroyImmediate(part.GetComponent<Collider>());
             return part;
+        }
+
+        /// <summary>
+        /// Creates a URP Lit material and saves it as a .mat asset file.
+        /// This prevents the magenta "missing shader" issue at runtime,
+        /// because inline materials lose their shader reference when the
+        /// prefab is loaded in a build or standalone player.
+        /// </summary>
+        private static Material SaveMat(string matDir, string name, Color color, float smoothness, float metallic = 0f)
+        {
+            string path = $"{matDir}/{name}.mat";
+            // Reuse existing if it exists
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null)
+            {
+                existing.color = color;
+                existing.SetFloat("_Smoothness", smoothness);
+                if (metallic > 0) existing.SetFloat("_Metallic", metallic);
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
+
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.color = color;
+            m.SetFloat("_Smoothness", smoothness);
+            if (metallic > 0) m.SetFloat("_Metallic", metallic);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        private static Material SaveEmissiveMat(string matDir, string name, Color color, float intensity)
+        {
+            string path = $"{matDir}/{name}.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null)
+            {
+                existing.color = color;
+                existing.EnableKeyword("_EMISSION");
+                existing.SetColor("_EmissionColor", color * intensity);
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
+
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.color = color;
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", color * intensity);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
     }
 }

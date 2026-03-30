@@ -210,7 +210,7 @@ namespace VRNavigator.Editor
                 Lit(new Color(0.97f, 0.97f, 0.97f), 0.1f),
                 Lit(new Color(0.22f, 0.2f, 0.18f), 0.85f, 0.05f),
                 Lit(new Color(0.95f, 0.94f, 0.92f), 0.05f),
-                true, false);
+                true, true);  // frontDoor=true so player can walk into first hall
 
             // Lobby decorations
             AddTrims(lobby, lobW, lobH, lobD, baseboardMat, crownMat);
@@ -276,6 +276,15 @@ namespace VRNavigator.Editor
             detMission.AddComponent<DetectiveMission>().missionText = txt.GetComponent<TMPro.TextMeshProUGUI>();
 
             curZ += lobD;
+
+            // ─── Lobby Exit Door Trigger ─────────────────────────────────
+            // The lobby frontDoor gap exists. Add an invisible trigger zone
+            // so HallDoorTrigger can transition the player to the first hall.
+            string firstHallId = manifest.halls.Count > 0 ? manifest.halls[0].hallId : "";
+            if (!string.IsNullOrEmpty(firstHallId))
+            {
+                MakeDoorTrigger(lobby, lobW, lobH, lobD, firstHallId, manifest);
+            }
 
             // ───────────────────────────────────────────────────────────────
             // EXHIBITION HALLS
@@ -357,8 +366,9 @@ namespace VRNavigator.Editor
                 // ─── Floating Quote on end wall ──────────────────────────
                 if (!string.IsNullOrEmpty(s.quote))
                 {
+                    // Euler(0,-90,0) faces RIGHT toward center of room (TMP renders on -Z)
                     MakeFloatingText(rm, s.quote, V(-hw + 0.1f, h * 0.6f, d / 2f + 1f),
-                        Quaternion.Euler(0, 90, 0), 80, new Color(0.7f, 0.7f, 0.65f, 0.8f),
+                        Quaternion.Euler(0, -90, 0), 80, new Color(0.7f, 0.7f, 0.65f, 0.8f),
                         FontStyles.Italic, 2500, 500);
                 }
 
@@ -426,25 +436,18 @@ namespace VRNavigator.Editor
                     var star = Prim($"Star_{e.eventId}", PrimitiveType.Sphere, rm, V(xPos, h - 0.05f, zPos), V(0.15f, 0.15f, 0.15f), Emissive(Color.gray, 0.1f));
                 }
 
-                // ─── Gamification: Interactive Servers ───────────────────
-                if (hall.hallId == "origenes")
-                {
-                    var pcGrp = new GameObject("InteractiveServerGrp");
-                    pcGrp.transform.SetParent(rm);
-                    pcGrp.transform.localPosition = V(hw - 1.5f, 0.5f, d/2f);
-                    
-                    var sv = Prim("TheServer", PrimitiveType.Cube, pcGrp.transform, Vector3.zero, V(0.6f, 1f, 0.8f), Lit(new Color(0.2f,0.22f,0.25f), 0.2f));
-                    Prim("TapeDr", PrimitiveType.Cube, sv.transform, V(0, 0.3f, -0.4f), V(0.4f, 0.2f, 0.1f), Lit(new Color(0.05f, 0.05f, 0.05f), 0.2f));
-                    var ledLight = Prim("LED", PrimitiveType.Cube, sv.transform, V(0.15f, 0.35f, -0.45f), V(0.02f, 0.02f, 0.02f), Emissive(Color.red, 2f));
-                    sv.AddComponent<InteractiveServer>();
-                }
-
                 // ─── Finale Agent ────────────────────────────────────────
                 if (hall.hallId == "sala_agente")
                 {
                     var endTarget = new GameObject("Spawn_Final_Agent");
                     endTarget.transform.position = V(0, 0.5f, curZ + d - 2f);
                     endTarget.transform.rotation = Quaternion.Euler(0, 180, 0);
+                }
+
+                // ─── Door Trigger to NEXT hall ──────────────────────────
+                if (hasExit)
+                {
+                    MakeDoorTrigger(rm, w, h, d, hall.nextHallId, manifest);
                 }
 
                 curZ += d;
@@ -543,6 +546,40 @@ namespace VRNavigator.Editor
             Prim("PilR", PrimitiveType.Cube, rm, V(DOOR_W/2+.1f, h/2, 0), V(.2f,h,.2f), m);
         }
 
+        /// <summary>
+        /// Creates a HallDoorTrigger zone at the FRONT exit of a room.
+        /// The trigger is an invisible box collider placed in the doorway opening.
+        /// When the player walks into it, the HallDoorTrigger auto-transitions after a short delay.
+        /// </summary>
+        static void MakeDoorTrigger(Transform rm, float roomW, float roomH, float roomD, string targetHallId, VRNavigator.Data.GalleryManifest manifest)
+        {
+            var doorObj = new GameObject($"DoorTrigger_{targetHallId}");
+            doorObj.transform.SetParent(rm);
+            doorObj.transform.localPosition = V(0, roomH / 2f, roomD);
+
+            // Trigger collider spanning the door opening
+            var col = doorObj.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.size = V(DOOR_W, roomH, 1.5f);  // 1.5m deep trigger zone
+            col.center = Vector3.zero;
+
+            // Add the transition component
+            var trigger = doorObj.AddComponent<HallDoorTrigger>();
+            trigger.Initialize(targetHallId);
+
+            // Add a visible sign above the door
+            var hallData = manifest.halls.Find(h => h.hallId == targetHallId);
+            string label = hallData != null ? $"→ {hallData.displayName}" : $"→ {targetHallId}";
+            MakeFloatingText(doorObj.transform, label,
+                V(0, roomH * 0.35f, 0), Quaternion.Euler(0, 180, 0),
+                70, new Color(1f, 0.95f, 0.8f), FontStyles.Bold, 1800, 200);
+
+            // Emissive accent strip on the floor at the doorway
+            var portalGlow = Emissive(new Color(0.3f, 0.8f, 1f), 2.5f);
+            var glowStrip = Prim("PortalGlow", PrimitiveType.Cube, rm,
+                V(0, 0.01f, roomD), V(DOOR_W, 0.02f, 0.3f), portalGlow);
+        }
+
         // ═══════════════════════════════════════════════════════════════════
         // WELCOME SIGN
         // ═══════════════════════════════════════════════════════════════════
@@ -595,6 +632,8 @@ namespace VRNavigator.Editor
         static void MakeHallSign(Transform rm, VRNavigator.Data.HallData hall, float h, Color accent)
         {
             var sign = new GameObject($"Sign_{hall.hallId}");
+            // Position the sign on the BACK wall (z=0.15), facing INTO the room (Euler 0,180,0)
+            // so players see it as they enter through the back door
             sign.transform.SetParent(rm); sign.transform.localPosition = V(0, h-.6f, .15f);
 
             var bgCol = Color.Lerp(accent, Color.black, 0.75f);
