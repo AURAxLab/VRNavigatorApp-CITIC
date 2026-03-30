@@ -30,6 +30,7 @@ namespace VRNavigator.Core
         // Dictionary to track generated stars
         private Dictionary<string, Renderer> _stars = new Dictionary<string, Renderer>();
         private static Dictionary<string, Renderer> _pendingStars = new Dictionary<string, Renderer>();
+        private AudioClip _chimeClip;
 
         private void Awake()
         {
@@ -42,6 +43,9 @@ namespace VRNavigator.Core
                 SetStarEmission(kvp.Value, dimEmission, Color.gray);
             }
             _pendingStars.Clear();
+
+            // Pre-generate the chime sound once for all stars
+            _chimeClip = GenerateChimeClip();
         }
 
         public static void RegisterStar(string eventId, Renderer r)
@@ -83,11 +87,9 @@ namespace VRNavigator.Core
                 // Light up the star
                 SetStarEmission(starRen, brightEmission, new Color(1f, 0.9f, 0.4f)); // Golden glow
                 
-                // Play a tiny chime locally
-                var audio = starRen.gameObject.AddComponent<AudioSource>();
-                audio.spatialBlend = 1f;
-                audio.volume = 0.8f;
-                PlaySuccessChime(audio);
+                // Play chime at the star's position using the shared cached clip
+                if (_chimeClip != null)
+                    AudioSource.PlayClipAtPoint(_chimeClip, starRen.transform.position, 0.8f);
             }
         }
 
@@ -110,6 +112,15 @@ namespace VRNavigator.Core
 
         private void PlaySuccessChime(AudioSource src)
         {
+            if (_chimeClip != null)
+                src.PlayOneShot(_chimeClip);
+        }
+
+        /// <summary>
+        /// Generate the chime AudioClip once. Reused across all star activations.
+        /// </summary>
+        private AudioClip GenerateChimeClip()
+        {
             int sampleRate = 44100;
             float duration = 0.5f;
             float[] samples = new float[(int)(sampleRate * duration)];
@@ -122,11 +133,9 @@ namespace VRNavigator.Core
                 samples[i] = wave * envelope * 0.3f;
             }
 
-            AudioClip clip = AudioClip.Create("Chime", samples.Length, 1, sampleRate, false);
+            AudioClip clip = AudioClip.Create("StarChime", samples.Length, 1, sampleRate, false);
             clip.SetData(samples, 0);
-
-            src.PlayOneShot(clip);
-            Destroy(clip, duration + 0.1f);
+            return clip;
         }
     }
 }

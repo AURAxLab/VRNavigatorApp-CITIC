@@ -30,6 +30,7 @@ namespace VRNavigator.Core
 
         private GameObject _vignetteQuad;
         private Material _vignetteMat;
+        private Renderer _vignetteRenderer;
         private Vector3 _lastPos;
         private float _currentAlpha = 0f;
         private bool _isActive = true;
@@ -72,6 +73,7 @@ namespace VRNavigator.Core
             _vignetteMat.renderQueue = 3000; // Transparent queue
 
             _vignetteQuad.GetComponent<Renderer>().sharedMaterial = _vignetteMat;
+            _vignetteRenderer = _vignetteQuad.GetComponent<Renderer>();
 
             // Create procedural vignette texture
             Texture2D tex = new Texture2D(256, 256, TextureFormat.RGBA32, false);
@@ -114,12 +116,12 @@ namespace VRNavigator.Core
             // Only update material if alpha is meaningful
             if (_currentAlpha > 0.01f || targetAlpha > 0f)
             {
-                _vignetteQuad.GetComponent<Renderer>().enabled = true;
+                _vignetteRenderer.enabled = true;
                 _vignetteMat.color = new Color(0, 0, 0, _currentAlpha);
             }
             else
             {
-                _vignetteQuad.GetComponent<Renderer>().enabled = false;
+                _vignetteRenderer.enabled = false;
             }
         }
     }

@@ -20,6 +20,7 @@ namespace VRNavigator.Core
     public class InteractiveServer : MonoBehaviour
     {
         private AudioSource _audio;
+        private AudioClip _punchCardClip;
 
         private void Start()
         {
@@ -38,6 +39,26 @@ namespace VRNavigator.Core
             // VR Interaction Hook setup
             gameObject.AddComponent<UI.SimpleInvokeButton>().target = this;
             gameObject.GetComponent<UI.SimpleInvokeButton>().methodName = "OnTouchServer";
+
+            // Cache the procedural audio to prevent GC spikes on Quest 3
+            GenerateProceduralAudio();
+        }
+
+        private void GenerateProceduralAudio()
+        {
+            int sampleRate = 44100;
+            float duration = 0.8f;
+            float[] samples = new float[(int)(sampleRate * duration)];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)sampleRate;
+                float noise = (Random.value * 2f - 1f) * 0.4f;
+                float modulation = Mathf.Sign(Mathf.Sin(t * 80f * Mathf.PI * 2f));
+                samples[i] = noise * modulation * Mathf.Exp(-t * 2f);
+            }
+
+            _punchCardClip = AudioClip.Create("Floppy_Read", samples.Length, 1, sampleRate, false);
+            _punchCardClip.SetData(samples, 0);
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -53,27 +74,9 @@ namespace VRNavigator.Core
             var rb = GetComponent<Rigidbody>();
             if (rb != null) rb.isKinematic = false;
 
-            if (_audio.isPlaying) return;
+            if (_audio.isPlaying || _punchCardClip == null) return;
 
-            // Simple "crunchy disk read" synthetic sound
-            int sampleRate = 44100;
-            float duration = 0.8f;
-            float[] samples = new float[(int)(sampleRate * duration)];
-            for (int i = 0; i < samples.Length; i++)
-            {
-                float t = i / (float)sampleRate;
-                float noise = (Random.value * 2f - 1f) * 0.4f;
-                // Add some stepped modulation to sound like an old stepper motor
-                float modulation = Mathf.Sign(Mathf.Sin(t * 80f * Mathf.PI * 2f));
-                
-                samples[i] = noise * modulation * Mathf.Exp(-t * 2f);
-            }
-
-            AudioClip clip = AudioClip.Create("Floppy_Read", samples.Length, 1, sampleRate, false);
-            clip.SetData(samples, 0);
-
-            _audio.PlayOneShot(clip);
-            Destroy(clip, duration + 0.1f);
+            _audio.PlayOneShot(_punchCardClip);
         }
     }
 }

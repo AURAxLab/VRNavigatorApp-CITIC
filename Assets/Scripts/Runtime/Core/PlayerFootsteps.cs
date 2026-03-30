@@ -25,16 +25,49 @@ namespace VRNavigator.Core
         [Tooltip("The audio pitch to simulate different floors: 0.8=marble, 1.2=wood")]
         public float floorEchoPitch = 1.0f;
 
+        private const int VARIANT_COUNT = 4;
+
         private Vector3 _lastPos;
         private float _timeSinceStep;
         private AudioSource _audio;
+        private AudioClip[] _footstepClips;
 
         private void Start()
         {
             _lastPos = transform.position;
             _audio = gameObject.AddComponent<AudioSource>();
             _audio.spatialBlend = 0f; // 2D (in player's head)
-            _audio.volume = 0.15f; 
+            _audio.volume = 0.15f;
+
+            // Pre-generate a pool of footstep variants to avoid runtime GC allocations.
+            // Each variant uses a different random seed so the scuff noise differs,
+            // giving the illusion of variety without creating clips each frame.
+            _footstepClips = new AudioClip[VARIANT_COUNT];
+            for (int v = 0; v < VARIANT_COUNT; v++)
+            {
+                _footstepClips[v] = GenerateFootstepVariant(v);
+            }
+        }
+
+        private AudioClip GenerateFootstepVariant(int seed)
+        {
+            Random.InitState(seed * 7919); // Prime-seeded for deterministic but varied noise
+            int sampleRate = 44100;
+            float duration = 0.15f;
+            float[] samples = new float[(int)(sampleRate * duration)];
+
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)sampleRate;
+                float envelope = Mathf.Exp(-t * 20f);
+                float thud = Mathf.Sin(t * 150f * Mathf.PI * 2f);
+                float scuff = Random.Range(-1f, 1f) * 0.3f;
+                samples[i] = (thud + scuff) * envelope;
+            }
+
+            AudioClip clip = AudioClip.Create($"Footstep_{seed}", samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
 
         private void Update()
@@ -42,12 +75,9 @@ namespace VRNavigator.Core
             float speed = Vector3.Distance(transform.position, _lastPos) / Time.deltaTime;
             _lastPos = transform.position;
 
-            // Only step if moving horizontally
             if (speed > minSpeedThreshold)
             {
                 _timeSinceStep += Time.deltaTime;
-                
-                // Sprinting makes steps faster
                 float currentInterval = stepInterval / Mathf.Clamp(speed / 3f, 1f, 2.5f);
 
                 if (_timeSinceStep >= currentInterval)
@@ -58,37 +88,16 @@ namespace VRNavigator.Core
             }
             else
             {
-                // Reset sync when stopped
                 _timeSinceStep = stepInterval;
             }
         }
 
         private void PlayFootstep()
         {
-            // Create a sharp, short "click/thud" procedurally
-            int sampleRate = 44100;
-            float duration = 0.15f;
-            float[] samples = new float[(int)(sampleRate * duration)];
-            
-            for (int i = 0; i < samples.Length; i++)
-            {
-                // Exponent decay envelope
-                float t = i / (float)sampleRate;
-                float envelope = Mathf.Exp(-t * 20f); 
-                
-                // Mix of low frequency thud and high frequency "shoe scuff"
-                float thud = Mathf.Sin(t * 150f * Mathf.PI * 2f);
-                float scuff = Random.Range(-1f, 1f) * 0.3f;
-                
-                samples[i] = (thud + scuff) * envelope;
-            }
+            if (_footstepClips == null || _footstepClips.Length == 0) return;
 
-            AudioClip clip = AudioClip.Create("Footstep", samples.Length, 1, sampleRate, false);
-            clip.SetData(samples, 0);
-
-            _audio.pitch = floorEchoPitch * Random.Range(0.95f, 1.05f); // Slight variation
-            _audio.PlayOneShot(clip);
-            Destroy(clip, duration + 0.1f);
+            _audio.pitch = floorEchoPitch * Random.Range(0.95f, 1.05f);
+            _audio.PlayOneShot(_footstepClips[Random.Range(0, _footstepClips.Length)]);
         }
     }
 }

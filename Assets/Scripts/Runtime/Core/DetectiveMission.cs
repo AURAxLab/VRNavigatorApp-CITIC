@@ -28,6 +28,8 @@ namespace VRNavigator.Core
         private bool _missionCompleted = false;
         private Vector3 _startPos;
         private AudioSource _audio;
+        private AudioClip _fanfareClip;
+        private AudioClip _pingClip;
 
         private void Start()
         {
@@ -49,6 +51,10 @@ namespace VRNavigator.Core
             if (btn == null) btn = gameObject.AddComponent<VRNavigator.UI.SimpleInvokeButton>();
             btn.target = this;
             btn.methodName = "OnInteracted";
+
+            // Pre-cache procedural audio clips to avoid runtime GC pressure on Quest 3
+            _fanfareClip = GenerateFanfare();
+            _pingClip = GeneratePing();
 
             // Visual feedback: emit light if possible
             var light = gameObject.AddComponent<Light>();
@@ -78,26 +84,9 @@ namespace VRNavigator.Core
                     missionText.color = new Color(0.2f, 1f, 0.2f);
                 }
 
-                // Play Success sound locally
-                var audio = gameObject.AddComponent<AudioSource>();
-                int sampleRate = 44100;
-                float duration = 1.0f;
-                float[] samples = new float[(int)(sampleRate * duration)];
-                
-                // Arpeggio Fanfare
-                for (int i = 0; i < samples.Length; i++)
-                {
-                    float t = i / (float)sampleRate;
-                    float freq = t < 0.3f ? 440f : (t < 0.6f ? 554.37f : 659.25f);
-                    float envelope = 1.0f - (t % 0.3f) / 0.3f; // Decay per note
-                    samples[i] = Mathf.Sin(t * freq * Mathf.PI * 2f) * envelope * 0.4f;
-                }
-
-                AudioClip clip = AudioClip.Create("Fanfare", samples.Length, 1, sampleRate, false);
-                clip.SetData(samples, 0);
-
-                audio.PlayOneShot(clip);
-                Destroy(clip, duration + 0.1f);
+                // Play cached fanfare
+                if (_audio != null && _fanfareClip != null)
+                    _audio.PlayOneShot(_fanfareClip);
             }
         }
 
@@ -124,26 +113,48 @@ namespace VRNavigator.Core
         {
             if (!_missionCompleted && _audio != null)
             {
-                // Play a mysterious ping to show the ball is responsive
-                int sampleRate = 44100;
-                float duration = 0.5f;
-                float[] samples = new float[(int)(sampleRate * duration)];
-                for (int i = 0; i < samples.Length; i++)
-                {
-                    float t = i / (float)sampleRate;
-                    samples[i] = Mathf.Sin(t * 880f * Mathf.PI * 2f) * Mathf.Exp(-t * 5f) * 0.3f;
-                }
-                AudioClip clip = AudioClip.Create("Ping", samples.Length, 1, sampleRate, false);
-                clip.SetData(samples, 0);
-                _audio.PlayOneShot(clip);
-                Destroy(clip, duration + 0.1f);
-                
+                // Play cached ping
+                if (_pingClip != null)
+                    _audio.PlayOneShot(_pingClip);
+
                 if (missionText != null) 
                 {
-                    missionText.color = Color.cyan; // highlight
+                    missionText.color = Color.cyan;
                     Invoke(nameof(ResetTextColor), 1.0f);
                 }
             }
+        }
+
+        private AudioClip GenerateFanfare()
+        {
+            int sampleRate = 44100;
+            float duration = 1.0f;
+            float[] samples = new float[(int)(sampleRate * duration)];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)sampleRate;
+                float freq = t < 0.3f ? 440f : (t < 0.6f ? 554.37f : 659.25f);
+                float envelope = 1.0f - (t % 0.3f) / 0.3f;
+                samples[i] = Mathf.Sin(t * freq * Mathf.PI * 2f) * envelope * 0.4f;
+            }
+            AudioClip clip = AudioClip.Create("Fanfare", samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private AudioClip GeneratePing()
+        {
+            int sampleRate = 44100;
+            float duration = 0.5f;
+            float[] samples = new float[(int)(sampleRate * duration)];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)sampleRate;
+                samples[i] = Mathf.Sin(t * 880f * Mathf.PI * 2f) * Mathf.Exp(-t * 5f) * 0.3f;
+            }
+            AudioClip clip = AudioClip.Create("Ping", samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
 
         private void ResetTextColor()

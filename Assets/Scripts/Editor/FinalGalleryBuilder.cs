@@ -265,8 +265,6 @@ namespace VRNavigator.Editor
             // Agent Header floating above the spawn point
             MakeFloatingText(lobbyTarget.transform, "Holograma OVARP\n(Agente IA - Standby)", V(0, 1.2f, 0), Quaternion.Euler(0, 90, 0), 40, new Color(0.2f, 0.8f, 1f), TMPro.FontStyles.Bold, 700, 300);
 
-            // Agent Header floating above the spawn point
-            MakeFloatingText(lobbyTarget.transform, "Holograma OVARP\n(Agente IA - Standby)", V(0, 1.2f, 0), Quaternion.Euler(0, 90, 0), 40, new Color(0.2f, 0.8f, 1f), TMPro.FontStyles.Bold, 700, 300);
 
             // Detective Mission Screen
             var detMission = new GameObject("DetectiveMissionObj");
