@@ -21,11 +21,11 @@ namespace VRNavigator.Core
     {
         [Header("Movement Speed")]
         [Tooltip("Movement speed in meters per second")]
-        public float speed = 8f;
+        public float speed = 12f;
 
         [Header("Sprint")]
         [Tooltip("Sprint multiplier when holding Left Shift")]
-        public float sprintMultiplier = 2.5f;
+        public float sprintMultiplier = 3f;
 
         private CharacterController _cc;
         private bool _hasOVR;

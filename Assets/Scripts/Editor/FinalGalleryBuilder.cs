@@ -216,10 +216,10 @@ namespace VRNavigator.Editor
             AddTrims(lobby, lobW, lobH, lobD, baseboardMat, crownMat);
             AddPillars(lobby, lobH, pillarMat);
             
-            // ─── Rótulo UCR 3D ───
-            PlacePrefab(pUCRSign, lobby, new Vector3(-lobW/2 + 2.5f, 0, lobD/2), Quaternion.Euler(0, 90, 0));
+            // ─── Rótulo UCR 3D ── (Euler -90 so letters face the center of the lobby)
+            PlacePrefab(pUCRSign, lobby, new Vector3(-lobW/2 + 2.5f, 0, lobD/2), Quaternion.Euler(0, -90, 0));
             // ─── Macetas Anchas ───
-            PlacePrefab(pPlanter, lobby, new Vector3(lobW/2 - 1.5f, 0, lobD/2), Quaternion.Euler(0, 90, 0));
+            PlacePrefab(pPlanter, lobby, new Vector3(lobW/2 - 1.5f, 0, lobD/2), Quaternion.Euler(0, -90, 0));
 
             // Instanciar Prefabs (Plantas y basurero en el lobby)
             PlacePrefab(pPlant, lobby, new Vector3(-3.5f, 0, 2f), Quaternion.identity);
@@ -237,8 +237,8 @@ namespace VRNavigator.Editor
 
             // Lobby Ambient Audio
             var lobAudio = lobby.gameObject.AddComponent<RoomAudioZone>();
-            // 200Hz warm hum
             lobAudio.baseFrequency = 200f;
+            lobAudio.volume = 0f; // No hum — only plays if real ambientTrack assigned
             var boxCol = lobby.gameObject.AddComponent<BoxCollider>();
             boxCol.isTrigger = true; boxCol.size = V(lobW, lobH, lobD); boxCol.center = V(0, lobH/2, lobD/2);
 
@@ -309,7 +309,8 @@ namespace VRNavigator.Editor
 
                 // ─── Ambient Audio Zone ──────────────────────────────────
                 var rAudio = rm.gameObject.AddComponent<RoomAudioZone>();
-                rAudio.baseFrequency = 100f + (hIdx * 20f); // Synthetic variation per hall
+                rAudio.baseFrequency = 100f + (hIdx * 20f);
+                rAudio.volume = 0f; // Hum disabled — only plays if real ambientTrack is assigned
                 rAudio.accentColorHex = "#" + ColorUtility.ToHtmlStringRGB(s.accent);
                 var rBox = rm.gameObject.AddComponent<BoxCollider>();
                 rBox.isTrigger = true; rBox.size = V(w, h, d); rBox.center = V(0, h/2, d/2);
@@ -330,16 +331,18 @@ namespace VRNavigator.Editor
                     PlacePrefab(pPedestal, rm, V(hw - 3f, 0, d/2), Quaternion.identity);
                 }
 
-                // ─── Plants & Trash Bins ──────────────────────────────────────────────
-                PlacePrefab(pPlanter, rm, V(-hw+.8f, 0, 2.0f), Quaternion.identity);
-                PlacePrefab(pPlanter, rm, V(hw-.8f, 0, 2.0f), Quaternion.identity);
-                if (d > 10f) {
-                    PlacePrefab(pPlant, rm, V(-hw+.6f, 0, d-1.2f), Quaternion.identity);
-                    PlacePrefab(pPlant, rm, V(hw-.6f, 0, d-1.2f), Quaternion.identity);
+                // ─── Plants & Trash Bins ──────────────────────────────────
+                // Place planters at entrance corners only (not near frames on walls)
+                PlacePrefab(pPlanter, rm, V(-hw+.8f, 0, 0.5f), Quaternion.identity);
+                PlacePrefab(pPlanter, rm, V(hw-.8f, 0, 0.5f), Quaternion.identity);
+                if (d > 10f && hasExit) {
+                    // Plants near exit, but away from frame zone
+                    PlacePrefab(pPlant, rm, V(-DOOR_W/2 - 1.0f, 0, d-0.5f), Quaternion.identity);
+                    PlacePrefab(pPlant, rm, V(DOOR_W/2 + 1.0f, 0, d-0.5f), Quaternion.identity);
                 }
 
                 if (hasExit) {
-                    PlacePrefab(pTrash, rm, V(-DOOR_W/2 - 0.5f, 0, d - 0.5f), Quaternion.identity);
+                    PlacePrefab(pTrash, rm, V(DOOR_W/2 + 0.5f, 0, d - 0.5f), Quaternion.identity);
                 }
 
                 // ─── LED Floor Strips (sala accent) ──────────────────────
@@ -372,16 +375,15 @@ namespace VRNavigator.Editor
                         FontStyles.Italic, 2500, 500);
                 }
 
-                // ─── Big Stat on entrance wall ───────────────────────────
+                // ─── Big Stat on LEFT wall (not on entrance — avoids blocking door)
                 if (!string.IsNullOrEmpty(s.bigStat))
                 {
-                    // Background panel
                     var statAccent = Lit(Color.Lerp(s.accent, Color.black, 0.7f), 0.3f);
                     Prim("StatBG", PrimitiveType.Cube, rm,
-                        V(0, h * 0.55f, 0.08f), V(2f, 1.2f, 0.02f), statAccent);
+                        V(-hw + 0.06f, h * 0.4f, d * 0.85f), V(0.02f, 1.2f, 2f), statAccent);
 
-                    MakeFloatingText(rm, s.bigStat, V(0, h * 0.55f, 0.1f),
-                        Quaternion.Euler(0, 0, 0), 130, new Color(1f, 0.95f, 0.8f),
+                    MakeFloatingText(rm, s.bigStat, V(-hw + 0.1f, h * 0.4f, d * 0.85f),
+                        Quaternion.Euler(0, -90, 0), 130, new Color(1f, 0.95f, 0.8f),
                         FontStyles.Bold, 1800, 1000);
                 }
 
@@ -567,12 +569,12 @@ namespace VRNavigator.Editor
             var trigger = doorObj.AddComponent<HallDoorTrigger>();
             trigger.Initialize(targetHallId);
 
-            // Add a visible sign above the door
+            // Small directional label at the floor glow (no large floating panel)
             var hallData = manifest.halls.Find(h => h.hallId == targetHallId);
             string label = hallData != null ? $"→ {hallData.displayName}" : $"→ {targetHallId}";
-            MakeFloatingText(doorObj.transform, label,
-                V(0, roomH * 0.35f, 0), Quaternion.Euler(0, 180, 0),
-                70, new Color(1f, 0.95f, 0.8f), FontStyles.Bold, 1800, 200);
+            MakeFloatingText(rm, label,
+                V(0, 0.15f, roomD), Quaternion.Euler(90, 0, 0),
+                50, new Color(0.8f, 0.9f, 1f), FontStyles.Bold, 1500, 200);
 
             // Emissive accent strip on the floor at the doorway
             var portalGlow = Emissive(new Color(0.3f, 0.8f, 1f), 2.5f);
@@ -632,18 +634,18 @@ namespace VRNavigator.Editor
         static void MakeHallSign(Transform rm, VRNavigator.Data.HallData hall, float h, Color accent)
         {
             var sign = new GameObject($"Sign_{hall.hallId}");
-            // Position the sign on the BACK wall (z=0.15), facing INTO the room (Euler 0,180,0)
-            // so players see it as they enter through the back door
-            sign.transform.SetParent(rm); sign.transform.localPosition = V(0, h-.6f, .15f);
+            // Position sign ABOVE the back door, on the outside face (z=-0.1)
+            // so approaching players can read it before entering
+            sign.transform.SetParent(rm); sign.transform.localPosition = V(0, h-.4f, -0.1f);
 
             var bgCol = Color.Lerp(accent, Color.black, 0.75f);
             Prim("BG", PrimitiveType.Cube, sign.transform, Vector3.zero, V(2.5f,.4f,.03f), Lit(bgCol,.3f));
-            // Accent line at bottom
             Prim("AccLine", PrimitiveType.Cube, sign.transform, V(0,-.21f,-.005f), V(2.5f,.02f,.04f), Lit(accent,.6f,.2f));
 
+            // Euler(0,0,0): TMP faces -Z (toward approaching player from previous room)
             MakeFloatingText(sign.transform,
                 $"{hall.displayName}\n<size=60%>{hall.eraPeriod}</size>",
-                V(0, 0, .02f), Quaternion.Euler(0, 180, 0),
+                V(0, 0, -.02f), Quaternion.Euler(0, 0, 0),
                 120, new Color(1, .95f, .8f), FontStyles.Bold, 2000, 350);
         }
 
