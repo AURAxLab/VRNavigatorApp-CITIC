@@ -54,7 +54,12 @@ namespace VRNavigator.Core
         private void OnTriggerEnter(Collider other)
         {
             if (_isTransitioning) return;
-            if (other.CompareTag("Hand") || other.CompareTag("Untagged")) return; // Only block obvious non-players. Allow default XR rig triggers.
+
+            // Only respond to the player — look for Camera or "Player" tag
+            bool isPlayer = other.CompareTag("Player")
+                         || other.GetComponentInChildren<Camera>() != null
+                         || other.GetComponentInParent<Camera>() != null;
+            if (!isPlayer) return;
 
             _isPlayerInZone = true;
             _timeInZone = 0f;

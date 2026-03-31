@@ -69,21 +69,14 @@ namespace VRNavigator.Core
                     continue;
                 }
 
-                // [Fix] Fix frame blocking the hallway
-                if (Mathf.Abs(frameObj.transform.position.x) < 1.0f && frameObj.transform.position.z > 5.0f)
-                {
-                    Debug.Log($"[SimpleGalleryLoader] Moving blocking frame {evt.eventId} out of the path!");
-                    frameObj.transform.position += new Vector3(2.5f, 0, 0); // Move to the right wall
-                    frameObj.transform.rotation = Quaternion.Euler(0, -90, 0); // Face inward
-                }
-
+                // Frames are positioned by FinalGalleryBuilder — no runtime relocation needed
                 display.Initialize(evt);
                 loaded++;
                 Debug.Log($"[SimpleGalleryLoader] [{loaded}] Loaded: {evt.title}");
             }
 
-            // [Fix] Procedural Decorations
-            GenerateDecorations();
+            // NOTE: Decorations are already placed by FinalGalleryBuilder at build time.
+            // Do NOT call GenerateDecorations() here — it would create duplicates.
 
             Debug.Log($"[SimpleGalleryLoader] Done! {loaded}/{manifest.events.Count} frames initialized.");
         }

@@ -23,7 +23,7 @@ namespace VRNavigator
     public class EditorDebugMovement : MonoBehaviour
     {
         [Header("Settings")]
-        public float moveSpeed = 5f;
+        public float moveSpeed = 12f;
         public float lookSpeed = 0.5f;
         public bool requireRightClickToLook = true;
 
