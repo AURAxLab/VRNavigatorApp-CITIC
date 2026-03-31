@@ -319,18 +319,7 @@ namespace VRNavigator.Editor
                 AddTrims(rm, w, h, d, baseboardMat, crownMat);
                 AddPillars(rm, h, pillarMat);
 
-                // ─── Bench & Pedestals ───────────────────────────────────────
-                if (evts.Count > 2)
-                {
-                    PlacePrefab(pBench, rm, V(0, 0, d/2), Quaternion.identity);
-                }
-
-                if (w >= 10f)
-                {
-                    PlacePrefab(pPedestal, rm, V(-hw + 3f, 0, d/2), Quaternion.identity);
-                    PlacePrefab(pPedestal, rm, V(hw - 3f, 0, d/2), Quaternion.identity);
-                }
-
+                // Note: Pedestals disabled as they were rendering as empty grey boxes
                 // ─── Plants & Trash Bins ──────────────────────────────────
                 // Place planters at entrance corners only (not near frames on walls)
                 PlacePrefab(pPlanter, rm, V(-hw+.8f, 0, 0.5f), Quaternion.identity);
@@ -366,26 +355,7 @@ namespace VRNavigator.Editor
                     l3.color = s.lightColor;
                 }
 
-                // ─── Floating Quote on end wall ──────────────────────────
-                if (!string.IsNullOrEmpty(s.quote))
-                {
-                    // Euler(0,-90,0) faces RIGHT toward center of room (TMP renders on -Z)
-                    MakeFloatingText(rm, s.quote, V(-hw + 0.1f, h * 0.6f, d / 2f + 1f),
-                        Quaternion.Euler(0, -90, 0), 80, new Color(0.7f, 0.7f, 0.65f, 0.8f),
-                        FontStyles.Italic, 2500, 500);
-                }
-
-                // ─── Big Stat on LEFT wall (not on entrance — avoids blocking door)
-                if (!string.IsNullOrEmpty(s.bigStat))
-                {
-                    var statAccent = Lit(Color.Lerp(s.accent, Color.black, 0.7f), 0.3f);
-                    Prim("StatBG", PrimitiveType.Cube, rm,
-                        V(-hw + 0.06f, h * 0.4f, d * 0.85f), V(0.02f, 1.2f, 2f), statAccent);
-
-                    MakeFloatingText(rm, s.bigStat, V(-hw + 0.1f, h * 0.4f, d * 0.85f),
-                        Quaternion.Euler(0, -90, 0), 130, new Color(1f, 0.95f, 0.8f),
-                        FontStyles.Bold, 1800, 1000);
-                }
+                // Note: Quotes and Big Stats disabled to prevent overlapping with image frames
 
                 // ─── Ventanales falsos (excepto sala_agente) ─────────────
                 if (hall.hallId != "sala_agente" && d > 9f)
@@ -431,12 +401,13 @@ namespace VRNavigator.Editor
                 MakeHallSign(rm, hall, h, s.accent);
 
                 // ─── Gamification: Constellation Stars ───────────────────
-                foreach (var e in evts)
-                {
-                    float xPos = Random.Range(-hw + 2f, hw - 2f);
-                    float zPos = Random.Range(2f, d - 2f);
-                    var star = Prim($"Star_{e.eventId}", PrimitiveType.Sphere, rm, V(xPos, h - 0.05f, zPos), V(0.15f, 0.15f, 0.15f), Emissive(Color.gray, 0.1f));
-                }
+                // Note: Disabled to remove unexplained floating grey spheres on ceiling
+                // foreach (var e in evts)
+                // {
+                //     float xPos = Random.Range(-hw + 2f, hw - 2f);
+                //     float zPos = Random.Range(2f, d - 2f);
+                //     var star = Prim($"Star_{e.eventId}", PrimitiveType.Sphere, rm, V(xPos, h - 0.05f, zPos), V(0.15f, 0.15f, 0.15f), Emissive(Color.gray, 0.1f));
+                // }
 
                 // ─── Finale Agent ────────────────────────────────────────
                 if (hall.hallId == "sala_agente")
@@ -743,7 +714,7 @@ namespace VRNavigator.Editor
             btnEvt.target = dispatcher;
             btnEvt.methodName = methodName;
 
-            MakeFloatingText(btn.transform, symbol, V(0,0,-0.015f), Quaternion.Euler(0,0,0), 80, GOLD, TMPro.FontStyles.Bold, 200, 200);
+            MakeFloatingText(btn.transform, symbol, V(0,0,-0.015f), Quaternion.Euler(0,180,0), 80, GOLD, TMPro.FontStyles.Bold, 200, 200);
         }
 
         static void FrameSpots(Transform rm, List<VRNavigator.Data.EventData> evts,

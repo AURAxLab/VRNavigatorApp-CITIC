@@ -341,24 +341,24 @@ namespace VRNavigator.Editor
             // when the sign is placed with Euler(0,-90,0) facing room center.
             // Make U
             float tk = 0.2f; // thickness
-            CreateLetterCube(root.transform, new Vector3(1.8f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), blueUCR);  // Left stick
-            CreateLetterCube(root.transform, new Vector3(0.4f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), blueUCR);  // Right stick
-            CreateLetterCube(root.transform, new Vector3(1.1f, 0.1f, 0), new Vector3(1.6f, tk, 0.4f), blueUCR);  // Bottom
+            CreateLetterCube(root.transform, new Vector3(-1.8f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), blueUCR);  // Left stick
+            CreateLetterCube(root.transform, new Vector3(-0.4f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), blueUCR);  // Right stick
+            CreateLetterCube(root.transform, new Vector3(-1.1f, 0.1f, 0), new Vector3(1.6f, tk, 0.4f), blueUCR);  // Bottom
 
             // Make C
-            CreateLetterCube(root.transform, new Vector3(-0.4f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), goldUCR);  // Back
-            CreateLetterCube(root.transform, new Vector3(-1.0f, 1.9f, 0), new Vector3(1.0f, tk, 0.4f), goldUCR);  // Top
-            CreateLetterCube(root.transform, new Vector3(-1.0f, 0.1f, 0), new Vector3(1.0f, tk, 0.4f), goldUCR);  // Bottom
+            CreateLetterCube(root.transform, new Vector3(0.4f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), goldUCR);  // Back
+            CreateLetterCube(root.transform, new Vector3(1.0f, 1.9f, 0), new Vector3(1.0f, tk, 0.4f), goldUCR);  // Top
+            CreateLetterCube(root.transform, new Vector3(1.0f, 0.1f, 0), new Vector3(1.0f, tk, 0.4f), goldUCR);  // Bottom
 
             // Make R
-            CreateLetterCube(root.transform, new Vector3(-2.0f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), blueUCR);  // Vertical
-            CreateLetterCube(root.transform, new Vector3(-2.5f, 1.9f, 0), new Vector3(0.8f, tk, 0.4f), blueUCR);  // Top
-            CreateLetterCube(root.transform, new Vector3(-2.5f, 1.0f, 0), new Vector3(0.8f, tk, 0.4f), blueUCR);  // Mid
-            CreateLetterCube(root.transform, new Vector3(-3.0f, 1.45f, 0), new Vector3(tk, 0.9f, 0.4f), blueUCR); // Right loop
+            CreateLetterCube(root.transform, new Vector3(2.0f, 1.0f, 0), new Vector3(tk, 2.0f, 0.4f), blueUCR);  // Vertical
+            CreateLetterCube(root.transform, new Vector3(2.5f, 1.9f, 0), new Vector3(0.8f, tk, 0.4f), blueUCR);  // Top
+            CreateLetterCube(root.transform, new Vector3(2.5f, 1.0f, 0), new Vector3(0.8f, tk, 0.4f), blueUCR);  // Mid
+            CreateLetterCube(root.transform, new Vector3(3.0f, 1.45f, 0), new Vector3(tk, 0.9f, 0.4f), blueUCR); // Right loop
             
-            // R Diagonal leg (mirrored)
-            var leg = CreateLetterCube(root.transform, new Vector3(-2.7f, 0.45f, 0), new Vector3(tk, 1.1f, 0.4f), blueUCR);
-            leg.transform.localRotation = Quaternion.Euler(0, 0, 30f);
+            // R Diagonal leg
+            var leg = CreateLetterCube(root.transform, new Vector3(2.7f, 0.45f, 0), new Vector3(tk, 1.1f, 0.4f), blueUCR);
+            leg.transform.localRotation = Quaternion.Euler(0, 0, -30f);
 
             // Base
             var plat = CreateLetterCube(root.transform, new Vector3(-0.6f, -0.1f, 0), new Vector3(6.0f, 0.2f, 1.0f), blueUCR);
