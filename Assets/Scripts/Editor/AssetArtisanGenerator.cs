@@ -358,7 +358,7 @@ namespace VRNavigator.Editor
             
             // R Diagonal leg (mirrored to face correctly at Y=90 sign rotation)
             var leg = CreateLetterCube(root.transform, new Vector3(-2.7f, 0.45f, 0), new Vector3(tk, 1.1f, 0.4f), blueUCR);
-            leg.transform.localRotation = Quaternion.Euler(0, 180, 30f);
+            leg.transform.localRotation = Quaternion.Euler(0, 180, -30f);
 
             // Base
             var plat = CreateLetterCube(root.transform, new Vector3(-0.6f, -0.1f, 0), new Vector3(6.0f, 0.2f, 1.0f), blueUCR);
