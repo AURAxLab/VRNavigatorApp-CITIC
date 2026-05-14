@@ -174,6 +174,29 @@ namespace VRNavigator.Editor
             var pPlanter = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Decorations/Planter_Prefab.prefab");
             var pUCRSign = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Decorations/UCRSign_Prefab.prefab");
 
+            // ─── Ornamental Flower Set (Asset Store — Game Asset Studio) ─
+            var flowerPlants = new [] {
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ornamental Flower Set/Resources/Furniture01/FurniturePrefab/Furniture_foliageplant_08_lod_set.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ornamental Flower Set/Resources/Furniture01/FurniturePrefab/Furniture_foliageplant_09_lod_set.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ornamental Flower Set/Resources/Furniture01/FurniturePrefab/Furniture_foliageplant_10_lod_set.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ornamental Flower Set/Resources/Furniture01/FurniturePrefab/Furniture_foliageplant_11_lod_set.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ornamental Flower Set/Resources/Furniture01/FurniturePrefab/Furniture_foliageplant_12_lod_set.prefab"),
+            };
+            var flowerStands = new [] {
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ornamental Flower Set/Resources/Furniture01/FurniturePrefab/Furniture_flowerstand_01_lod_set.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ornamental Flower Set/Resources/Furniture01/FurniturePrefab/Furniture_flowerstand_02_lod_set.prefab"),
+            };
+
+            // ─── Decorative Stones (Asset Store — Pixelcloud) ────────────
+            var stoneMeshes = new [] {
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Free/Stones/Mesh/Stone_1.fbx"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Free/Stones/Mesh/Stone_2.fbx"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Free/Stones/Mesh/Stone_3.fbx"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Free/Stones/Mesh/Stone_4.fbx"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Free/Stones/Mesh/Stone_5.fbx"),
+            };
+            var stoneMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Free/Stones/Materials/Stones.mat");
+
             GameObject root = new GameObject("CiticGallery_Environment");
             float curZ = 0f;
 
@@ -216,16 +239,20 @@ namespace VRNavigator.Editor
             AddTrims(lobby, lobW, lobH, lobD, baseboardMat, crownMat);
             AddPillars(lobby, lobH, pillarMat);
             
-            // ─── Rótulo UCR 3D ── (Euler -90 so letters face the center of the lobby)
-            PlacePrefab(pUCRSign, lobby, new Vector3(-lobW/2 + 2.5f, 0, lobD/2), Quaternion.Euler(0, -90, 0));
-            // ─── Macetas Anchas ───
-            PlacePrefab(pPlanter, lobby, new Vector3(lobW/2 - 1.5f, 0, lobD/2), Quaternion.Euler(0, -90, 0));
+            // ─── Rótulo UCR 3D ── (Positioned per manual scene placement)
+            PlacePrefab(pUCRSign, lobby, new Vector3(-2.18f, 0.24f, 4.933f), Quaternion.Euler(0, 90, 0));
+            // ─── Flower Stands (Asset Store — replacing procedural planters) ───
+            PlacePrefab(Pick(flowerStands, 0), lobby, new Vector3(lobW/2 - 1.5f, 0, lobD/2), Quaternion.Euler(0, -90, 0));
 
-            // Instanciar Prefabs (Plantas y basurero en el lobby)
-            PlacePrefab(pPlant, lobby, new Vector3(-3.5f, 0, 2f), Quaternion.identity);
-            PlacePrefab(pPlant, lobby, new Vector3(3.5f, 0, 2f), Quaternion.identity);
-            PlacePrefab(pPlant, lobby, new Vector3(-3.5f, 0, lobD - 1f), Quaternion.identity);
-            PlacePrefab(pPlant, lobby, new Vector3(3.5f, 0, lobD - 1f), Quaternion.identity);
+            // ─── Ornamental Plants (Asset Store — replacing procedural plants) ───
+            PlacePrefab(Pick(flowerPlants, 0), lobby, new Vector3(-4.534f, -0.003f, 0.765f), Quaternion.identity);
+            PlacePrefab(Pick(flowerPlants, 1), lobby, new Vector3(3.5f, 0, 2f), Quaternion.identity);
+            PlacePrefab(Pick(flowerPlants, 2), lobby, new Vector3(-3.5f, 0, lobD - 1f), Quaternion.identity);
+            PlacePrefab(Pick(flowerPlants, 3), lobby, new Vector3(3.5f, 0, lobD - 1f), Quaternion.identity);
+
+            // ─── Decorative Stones (lobby accents) ───
+            PlaceStone(Pick(stoneMeshes, 0), stoneMat, lobby, new Vector3(-lobW/2 + 3f, 0, 1.5f), Quaternion.Euler(0, 30, 0), 0.35f);
+            PlaceStone(Pick(stoneMeshes, 1), stoneMat, lobby, new Vector3(lobW/2 - 2f, 0, lobD/2 + 1f), Quaternion.Euler(0, 120, 0), 0.25f);
             
             PlacePrefab(pTrash, lobby, new Vector3(-DOOR_W/2 - 0.5f, 0, lobD - 0.5f), Quaternion.identity);
             PlacePrefab(pTrash, lobby, new Vector3(DOOR_W/2 + 0.5f, 0, lobD - 0.5f), Quaternion.identity);
@@ -320,14 +347,17 @@ namespace VRNavigator.Editor
                 AddPillars(rm, h, pillarMat);
 
                 // Note: Pedestals disabled as they were rendering as empty grey boxes
-                // ─── Plants & Trash Bins ──────────────────────────────────
-                // Place planters at entrance corners only (not near frames on walls)
-                PlacePrefab(pPlanter, rm, V(-hw+.8f, 0, 0.5f), Quaternion.identity);
-                PlacePrefab(pPlanter, rm, V(hw-.8f, 0, 0.5f), Quaternion.identity);
+                // ─── Ornamental Flowers & Stones (Asset Store) ───────────
+                // Flower stands at entrance corners (replacing procedural planters)
+                PlacePrefab(Pick(flowerStands, hIdx), rm, V(-hw+.8f, 0, 0.5f), Quaternion.identity);
+                PlacePrefab(Pick(flowerStands, hIdx + 1), rm, V(hw-.8f, 0, 0.5f), Quaternion.identity);
+                // Decorative stones near entrance
+                PlaceStone(Pick(stoneMeshes, hIdx), stoneMat, rm, V(-hw+1.5f, 0, 0.3f), Quaternion.Euler(0, hIdx * 45f, 0), 0.3f);
+                PlaceStone(Pick(stoneMeshes, hIdx + 2), stoneMat, rm, V(hw-1.5f, 0, 0.3f), Quaternion.Euler(0, hIdx * 60f + 20f, 0), 0.25f);
                 if (d > 10f && hasExit) {
-                    // Plants near exit, but away from frame zone
-                    PlacePrefab(pPlant, rm, V(-DOOR_W/2 - 1.0f, 0, d-0.5f), Quaternion.identity);
-                    PlacePrefab(pPlant, rm, V(DOOR_W/2 + 1.0f, 0, d-0.5f), Quaternion.identity);
+                    // Ornamental plants near exit, away from frame zone
+                    PlacePrefab(Pick(flowerPlants, hIdx * 2), rm, V(-DOOR_W/2 - 1.0f, 0, d-0.5f), Quaternion.identity);
+                    PlacePrefab(Pick(flowerPlants, hIdx * 2 + 1), rm, V(DOOR_W/2 + 1.0f, 0, d-0.5f), Quaternion.identity);
                 }
 
                 if (hasExit) {
@@ -456,7 +486,8 @@ namespace VRNavigator.Editor
             EditorUtility.DisplayDialog("¡Listo!",
                 "Galería creada con:\n" +
                 "• Variación atmosférica única por sala\n" +
-                "• Citas flotantes y datos gigantes\n" +
+                "• 🌺 Plantas ornamentales reales (Asset Store)\n" +
+                "• 🪨 Piedras decorativas PBR en cada sala\n" +
                 "• Ventanales falsos con cielo\n" +
                 "• LED strips, pisos reflectivos\n" +
                 "• SpeedBooster (WASD rápido + Shift=sprint)\n\n" +
@@ -746,6 +777,39 @@ namespace VRNavigator.Editor
                 obj.transform.localPosition = pos;
                 obj.transform.localRotation = rot;
             }
+        }
+
+        /// <summary>
+        /// Places a stone FBX model with PBR material override at the given position.
+        /// Handles both prefab and raw FBX instantiation.
+        /// </summary>
+        static void PlaceStone(GameObject model, Material mat, Transform parent, Vector3 pos, Quaternion rot, float scale)
+        {
+            if (model == null) return;
+            var obj = PrefabUtility.InstantiatePrefab(model) as GameObject;
+            if (obj == null) obj = GameObject.Instantiate(model);
+            if (obj != null) {
+                obj.name = "Stone_Decor";
+                obj.transform.SetParent(parent);
+                obj.transform.localPosition = pos;
+                obj.transform.localRotation = rot;
+                obj.transform.localScale = Vector3.one * scale;
+                if (mat != null) {
+                    foreach (var r in obj.GetComponentsInChildren<Renderer>()) {
+                        r.sharedMaterial = mat;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Deterministically picks an element from an array based on index (cycles via modulo).
+        /// Returns default(T) if the array is null or empty.
+        /// </summary>
+        static T Pick<T>(T[] arr, int idx)
+        {
+            if (arr == null || arr.Length == 0) return default;
+            return arr[idx % arr.Length];
         }
 
         // ═══════════════════════════════════════════════════════════════════
