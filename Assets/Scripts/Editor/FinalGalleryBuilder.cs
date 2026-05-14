@@ -195,7 +195,8 @@ namespace VRNavigator.Editor
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Free/Stones/Mesh/Stone_4.fbx"),
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Free/Stones/Mesh/Stone_5.fbx"),
             };
-            var stoneMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Free/Stones/Materials/Stones.mat");
+            // URP-compatible stone material (the Asset Store .mat uses Built-in RP → magenta)
+            var stoneMat = Lit(new Color(0.45f, 0.42f, 0.38f), 0.35f, 0.02f);
 
             GameObject root = new GameObject("CiticGallery_Environment");
             float curZ = 0f;
@@ -243,6 +244,7 @@ namespace VRNavigator.Editor
             PlacePrefab(pUCRSign, lobby, new Vector3(-2.18f, 0.24f, 4.933f), Quaternion.Euler(0, 90, 0));
             // ─── Flower Stands (Asset Store — replacing procedural planters) ───
             PlacePrefab(Pick(flowerStands, 0), lobby, new Vector3(lobW/2 - 1.5f, 0, lobD/2), Quaternion.Euler(0, -90, 0));
+            PlacePrefab(Pick(flowerPlants, 2), lobby, new Vector3(lobW/2 - 1.5f, 0.6f, lobD/2), Quaternion.Euler(0, 45, 0));
 
             // ─── Ornamental Plants (Asset Store — replacing procedural plants) ───
             PlacePrefab(Pick(flowerPlants, 0), lobby, new Vector3(-4.534f, -0.003f, 0.765f), Quaternion.identity);
@@ -253,6 +255,7 @@ namespace VRNavigator.Editor
             // ─── Decorative Stones (lobby accents) ───
             PlaceStone(Pick(stoneMeshes, 0), stoneMat, lobby, new Vector3(-lobW/2 + 3f, 0, 1.5f), Quaternion.Euler(0, 30, 0), 0.35f);
             PlaceStone(Pick(stoneMeshes, 1), stoneMat, lobby, new Vector3(lobW/2 - 2f, 0, lobD/2 + 1f), Quaternion.Euler(0, 120, 0), 0.25f);
+
             
             PlacePrefab(pTrash, lobby, new Vector3(-DOOR_W/2 - 0.5f, 0, lobD - 0.5f), Quaternion.identity);
             PlacePrefab(pTrash, lobby, new Vector3(DOOR_W/2 + 0.5f, 0, lobD - 0.5f), Quaternion.identity);
@@ -334,7 +337,9 @@ namespace VRNavigator.Editor
                 // ─── Ornamental Flowers & Stones (Asset Store) ───────────
                 // Flower stands at entrance corners (replacing procedural planters)
                 PlacePrefab(Pick(flowerStands, hIdx), rm, V(-hw+.8f, 0, 0.5f), Quaternion.identity);
+                PlacePrefab(Pick(flowerPlants, hIdx + 3), rm, V(-hw+.8f, 0.6f, 0.5f), Quaternion.Euler(0, hIdx * 30, 0));
                 PlacePrefab(Pick(flowerStands, hIdx + 1), rm, V(hw-.8f, 0, 0.5f), Quaternion.identity);
+                PlacePrefab(Pick(flowerPlants, hIdx + 4), rm, V(hw-.8f, 0.6f, 0.5f), Quaternion.Euler(0, hIdx * 55, 0));
                 // Decorative stones near entrance
                 PlaceStone(Pick(stoneMeshes, hIdx), stoneMat, rm, V(-hw+1.5f, 0, 0.3f), Quaternion.Euler(0, hIdx * 45f, 0), 0.3f);
                 PlaceStone(Pick(stoneMeshes, hIdx + 2), stoneMat, rm, V(hw-1.5f, 0, 0.3f), Quaternion.Euler(0, hIdx * 60f + 20f, 0), 0.25f);
@@ -429,6 +434,9 @@ namespace VRNavigator.Editor
                     var endTarget = new GameObject("Spawn_Final_Agent");
                     endTarget.transform.position = V(0, 0.5f, curZ + d - 2f);
                     endTarget.transform.rotation = Quaternion.Euler(0, 180, 0);
+
+                    // 🌿 Jardín decorativo en la sala del agente
+                    MakeGardenCorner(rm, flowerPlants, flowerStands, stoneMeshes, stoneMat, w, h, d);
                 }
 
                 // ─── Door Trigger to NEXT hall ──────────────────────────
@@ -613,6 +621,94 @@ namespace VRNavigator.Editor
         }
 
         // ═══════════════════════════════════════════════════════════════════
+        // GARDEN CORNER  (sala_agente — lush decorative garden)
+        // ═══════════════════════════════════════════════════════════════════
+        static void MakeGardenCorner(Transform parent, GameObject[] plants, GameObject[] stands,
+            GameObject[] stones, Material stoneMat, float roomW, float roomH, float roomD)
+        {
+            // Place garden in the right-back corner of the room
+            float hw = roomW / 2f;
+            float cx = hw - 2.5f;       // Right side
+            float cz = roomD - 3f;      // Near back wall
+
+            var garden = new GameObject("GardenCorner");
+            garden.transform.SetParent(parent);
+            garden.transform.localPosition = V(cx, 0, cz);
+
+            // ─── Large raised soil bed ────────────────────────────────────
+            var soilCol = new Color(0.13f, 0.09f, 0.04f);
+            Prim("SoilBed", PrimitiveType.Cube, garden.transform,
+                V(0, 0.03f, 0), V(4.2f, 0.06f, 4f),
+                Lit(soilCol, 0.05f));
+
+            // ─── Decorative stone border (L-shaped, corner feel) ─────────
+            var borderMat = Lit(new Color(0.38f, 0.36f, 0.33f), 0.4f);
+            Prim("Brd_F", PrimitiveType.Cube, garden.transform, V(0, 0.07f, -2.05f), V(4.3f, 0.14f, 0.1f), borderMat);
+            Prim("Brd_B", PrimitiveType.Cube, garden.transform, V(0, 0.07f,  2.05f), V(4.3f, 0.14f, 0.1f), borderMat);
+            Prim("Brd_L", PrimitiveType.Cube, garden.transform, V(-2.15f, 0.07f, 0),  V(0.1f, 0.14f, 4.2f), borderMat);
+            Prim("Brd_R", PrimitiveType.Cube, garden.transform, V( 2.15f, 0.07f, 0),  V(0.1f, 0.14f, 4.2f), borderMat);
+
+            // ─── Dense plant cluster (all 5 species × 2 layers) ──────────
+            // Back row (taller, against wall)
+            PlacePrefab(Pick(plants, 0), garden.transform, V(-1.4f, 0.06f, 1.2f),  Quaternion.Euler(0,  15, 0));
+            PlacePrefab(Pick(plants, 1), garden.transform, V(-0.3f, 0.06f, 1.5f),  Quaternion.Euler(0, -30, 0));
+            PlacePrefab(Pick(plants, 2), garden.transform, V( 0.9f, 0.06f, 1.3f),  Quaternion.Euler(0, 100, 0));
+            PlacePrefab(Pick(plants, 3), garden.transform, V( 1.6f, 0.06f, 0.8f),  Quaternion.Euler(0, 200, 0));
+            // Middle row
+            PlacePrefab(Pick(plants, 4), garden.transform, V(-1.0f, 0.06f, 0.2f),  Quaternion.Euler(0,  65, 0));
+            PlacePrefab(Pick(plants, 0), garden.transform, V( 0.5f, 0.06f, 0.0f),  Quaternion.Euler(0, 140, 0));
+            PlacePrefab(Pick(plants, 2), garden.transform, V( 1.5f, 0.06f, -0.3f), Quaternion.Euler(0, 260, 0));
+            // Front row (shorter accent)
+            PlacePrefab(Pick(plants, 1), garden.transform, V(-0.6f, 0.06f, -1.0f), Quaternion.Euler(0, -75, 0));
+            PlacePrefab(Pick(plants, 3), garden.transform, V( 0.7f, 0.06f, -1.2f), Quaternion.Euler(0, 310, 0));
+            PlacePrefab(Pick(plants, 4), garden.transform, V(-1.5f, 0.06f, -0.6f), Quaternion.Euler(0,  45, 0));
+
+            // ─── Flower stands with pots on top ─────────────────────────
+            PlacePrefab(Pick(stands, 0), garden.transform, V(-0.2f, 0.06f, 0.6f),  Quaternion.Euler(0, 20, 0));
+            PlacePrefab(Pick(plants, 2), garden.transform, V(-0.2f, 0.65f, 0.6f),  Quaternion.Euler(0, 50, 0));
+            PlacePrefab(Pick(stands, 1), garden.transform, V( 1.0f, 0.06f, -0.7f), Quaternion.Euler(0, -55, 0));
+            PlacePrefab(Pick(plants, 4), garden.transform, V( 1.0f, 0.65f, -0.7f), Quaternion.Euler(0, 135, 0));
+
+            // ─── Decorative stones (dense natural scatter) ───────────────
+            PlaceStone(Pick(stones, 0), stoneMat, garden.transform, V(-1.7f, 0.06f, -1.5f), Quaternion.Euler(0,  20, 5),  0.35f);
+            PlaceStone(Pick(stones, 1), stoneMat, garden.transform, V( 1.8f, 0.06f,  1.5f), Quaternion.Euler(0,  90, 0),  0.3f);
+            PlaceStone(Pick(stones, 2), stoneMat, garden.transform, V( 0.3f, 0.06f, -1.6f), Quaternion.Euler(0, 155, 0),  0.4f);
+            PlaceStone(Pick(stones, 3), stoneMat, garden.transform, V(-0.8f, 0.06f,  1.6f), Quaternion.Euler(0, 240, 4),  0.25f);
+            PlaceStone(Pick(stones, 4), stoneMat, garden.transform, V( 1.9f, 0.06f, -0.5f), Quaternion.Euler(0, 310, 0),  0.28f);
+            PlaceStone(Pick(stones, 0), stoneMat, garden.transform, V(-1.8f, 0.06f,  0.3f), Quaternion.Euler(0, 130, -3), 0.2f);
+            PlaceStone(Pick(stones, 2), stoneMat, garden.transform, V( 0.9f, 0.06f,  1.7f), Quaternion.Euler(0,  55, 0),  0.18f);
+            PlaceStone(Pick(stones, 4), stoneMat, garden.transform, V(-0.4f, 0.06f, -1.8f), Quaternion.Euler(0, 190, 0),  0.22f);
+
+            // ─── Moss / ground-cover patches ─────────────────────────────
+            var mossMat = Lit(new Color(0.12f, 0.28f, 0.08f), 0.05f);
+            Prim("Moss1", PrimitiveType.Cube, garden.transform, V(-0.5f, 0.04f,  0.5f), V(0.8f, 0.01f, 0.6f), mossMat);
+            Prim("Moss2", PrimitiveType.Cube, garden.transform, V( 1.0f, 0.04f, -0.2f), V(0.6f, 0.01f, 0.5f), mossMat);
+            Prim("Moss3", PrimitiveType.Cube, garden.transform, V(-1.2f, 0.04f,  1.0f), V(0.7f, 0.01f, 0.7f), mossMat);
+            Prim("Moss4", PrimitiveType.Cube, garden.transform, V( 0.2f, 0.04f,  1.3f), V(0.5f, 0.01f, 0.4f), mossMat);
+
+            // ─── Warm spotlights illuminating the garden ──────────────────
+            var spot1 = PtLight(parent, V(cx - 0.5f, roomH - 0.6f, cz + 0.5f), 8f, 5f);
+            spot1.color = new Color(1f, 0.93f, 0.8f);
+            spot1.type = LightType.Spot; spot1.spotAngle = 70;
+            spot1.transform.localRotation = Quaternion.Euler(75, 0, 0);
+
+            var spot2 = PtLight(parent, V(cx + 0.5f, roomH - 0.6f, cz - 1f), 7f, 3.5f);
+            spot2.color = new Color(0.95f, 1f, 0.9f);
+            spot2.type = LightType.Spot; spot2.spotAngle = 60;
+            spot2.transform.localRotation = Quaternion.Euler(80, 0, 0);
+
+            // ─── Green emissive ground glow ───────────────────────────────
+            Prim("GardenGlow", PrimitiveType.Cube, garden.transform,
+                V(0, 0.008f, 0), V(3f, 0.01f, 2.8f),
+                Emissive(new Color(0.1f, 0.35f, 0.08f), 0.6f));
+
+            // ─── Small "Jardín" label ─────────────────────────────────────
+            MakeFloatingText(garden.transform, "🌿 Jardín Interior",
+                V(0, 0.2f, -2.2f), Quaternion.Euler(50, 0, 0),
+                55, new Color(0.6f, 0.8f, 0.5f), FontStyles.Italic, 1500, 200);
+        }
+
+        // ═══════════════════════════════════════════════════════════════════
         // HALL SIGN
         // ═══════════════════════════════════════════════════════════════════
         static void MakeHallSign(Transform rm, VRNavigator.Data.HallData hall, float h, Color accent)
@@ -620,7 +716,7 @@ namespace VRNavigator.Editor
             var sign = new GameObject($"Sign_{hall.hallId}");
             // Position sign ABOVE the back door, on the outside face (z=-0.1)
             // so approaching players can read it before entering
-            sign.transform.SetParent(rm); sign.transform.localPosition = V(0, h-.4f, -0.1f);
+            sign.transform.SetParent(rm); sign.transform.localPosition = V(0, h-1.0f, -0.1f);
 
             var bgCol = Color.Lerp(accent, Color.black, 0.75f);
             Prim("BG", PrimitiveType.Cube, sign.transform, Vector3.zero, V(4f,.4f,.03f), Lit(bgCol,.3f));
