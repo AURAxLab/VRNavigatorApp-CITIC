@@ -623,14 +623,14 @@ namespace VRNavigator.Editor
             sign.transform.SetParent(rm); sign.transform.localPosition = V(0, h-.4f, -0.1f);
 
             var bgCol = Color.Lerp(accent, Color.black, 0.75f);
-            Prim("BG", PrimitiveType.Cube, sign.transform, Vector3.zero, V(2.5f,.4f,.03f), Lit(bgCol,.3f));
-            Prim("AccLine", PrimitiveType.Cube, sign.transform, V(0,-.21f,-.005f), V(2.5f,.02f,.04f), Lit(accent,.6f,.2f));
+            Prim("BG", PrimitiveType.Cube, sign.transform, Vector3.zero, V(4f,.4f,.03f), Lit(bgCol,.3f));
+            Prim("AccLine", PrimitiveType.Cube, sign.transform, V(0,-.21f,-.005f), V(4f,.02f,.04f), Lit(accent,.6f,.2f));
 
             // Euler(0,0,0): TMP faces -Z (toward approaching player from previous room)
             MakeFloatingText(sign.transform,
                 $"{hall.displayName}\n<size=60%>{hall.eraPeriod}</size>",
                 V(0, 0, -.02f), Quaternion.Euler(0, 0, 0),
-                120, new Color(1, .95f, .8f), FontStyles.Bold, 2000, 350);
+                120, new Color(1, .95f, .8f), FontStyles.Bold, 3500, 350);
         }
 
         // ═══════════════════════════════════════════════════════════════════
