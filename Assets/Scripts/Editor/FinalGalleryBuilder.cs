@@ -405,7 +405,7 @@ namespace VRNavigator.Editor
                 // ─── Frames ──────────────────────────────────────────────
                 var leftE = new List<VRNavigator.Data.EventData>();
                 var rightE = new List<VRNavigator.Data.EventData>();
-                foreach (var e in evts) { if (e.wallSide == 1) rightE.Add(e); else leftE.Add(e); }
+                foreach (var e in evts) { if (e.wallSide == 0) leftE.Add(e); else if (e.wallSide == 1) rightE.Add(e); }
                 PlaceFrames(rm, leftE, 0, w, d);
                 PlaceFrames(rm, rightE, 1, w, d);
                 FrameSpots(rm, leftE, 0, w, h, d, s.lightColor);
