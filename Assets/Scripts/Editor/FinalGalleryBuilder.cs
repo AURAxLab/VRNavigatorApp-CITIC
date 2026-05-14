@@ -284,23 +284,7 @@ namespace VRNavigator.Editor
             // Tutorial Sign
             MakeTutorialSign(lobby, lobW, lobH);
 
-            // Lobby Agent spawn point
-            var lobbyTarget = new GameObject("Spawn_Lobby_Agent");
-            lobbyTarget.transform.position = V(2.5f, 0.5f, lobD / 2f);
-            lobbyTarget.transform.rotation = Quaternion.Euler(0, -90, 0);
-
-            // Agent Header floating above the spawn point
-            MakeFloatingText(lobbyTarget.transform, "Holograma OVARP\n(Agente IA - Standby)", V(0, 1.2f, 0), Quaternion.Euler(0, 90, 0), 40, new Color(0.2f, 0.8f, 1f), TMPro.FontStyles.Bold, 700, 300);
-
-
-            // Detective Mission Screen
-            var detMission = new GameObject("DetectiveMissionObj");
-            detMission.transform.SetParent(lobbyTarget.transform);
-            detMission.transform.localPosition = V(1f, 0.5f, 0);
-            detMission.transform.localRotation = Quaternion.Euler(0, -90, 0);
-            Prim("DBoard", PrimitiveType.Cube, detMission.transform, Vector3.zero, V(0.8f, 0.6f, 0.05f), Lit(new Color(0.05f,0.1f,0.1f), 0.2f));
-            var txt = MakeFloatingText(detMission.transform, "Mission", V(0,0,0.03f), Quaternion.Euler(0,180,0), 60, Color.white, TMPro.FontStyles.Normal, 700, 500);
-            detMission.AddComponent<DetectiveMission>().missionText = txt.GetComponent<TMPro.TextMeshProUGUI>();
+            // Note: OVARP Agent hologram is only in the final room (sala_agente)
 
             curZ += lobD;
 
@@ -476,9 +460,7 @@ namespace VRNavigator.Editor
             gamificationTools.AddComponent<ConstellationManager>();
 
             var am = gamificationTools.AddComponent<AgentManager>();
-            var lTgt = GameObject.Find("Spawn_Lobby_Agent");
             var eTgt = GameObject.Find("Spawn_Final_Agent");
-            if (lTgt) am.lobbySpawnPoint = lTgt.transform;
             if (eTgt) am.finalHallSpawnPoint = eTgt.transform;
 
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Gallery_Master.unity");
@@ -613,8 +595,8 @@ namespace VRNavigator.Editor
         static void MakeTutorialSign(Transform lobby, float w, float h)
         {
             var sign = new GameObject("TutorialSign");
-            sign.transform.SetParent(lobby); sign.transform.localPosition = V(-w/2 + 0.05f, h/2 - 0.5f, 5f);
-            sign.transform.localRotation = Quaternion.Euler(0, 90, 0);
+            sign.transform.SetParent(lobby); sign.transform.localPosition = V(w/2 - 0.05f, h/2 - 0.5f, 5f);
+            sign.transform.localRotation = Quaternion.Euler(0, -90, 0);
 
             Prim("BG", PrimitiveType.Cube, sign.transform, Vector3.zero, V(3, 2.5f, .05f), Lit(new Color(0.1f, 0.1f, 0.15f), .3f));
 
