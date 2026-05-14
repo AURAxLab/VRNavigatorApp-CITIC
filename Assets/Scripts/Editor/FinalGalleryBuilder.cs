@@ -705,14 +705,14 @@ namespace VRNavigator.Editor
             audioSrc.maxDistance = 6f;
             so.FindProperty("narrationAudioSource").objectReferenceValue = audioSrc;
 
-            // Audio Visualizer/Indicator
-            var ind = Prim("AudioIndicator", PrimitiveType.Sphere, fr.transform, V(-0.6f, -1.05f, 0.035f), V(0.15f, 0.15f, 0.1f), Emissive(new Color(0.2f, 0.8f, 1f), 2f));
+            // Audio Visualizer/Indicator (inside desc box, bottom)
+            var ind = Prim("AudioIndicator", PrimitiveType.Sphere, fr.transform, V(1.1f, -0.72f, 0.035f), V(0.1f, 0.1f, 0.06f), Emissive(new Color(0.2f, 0.8f, 1f), 2f));
             ind.SetActive(false);
             so.FindProperty("voiceoverIndicator").objectReferenceValue = ind;
 
-            // Simple 3D Audio Buttons
-            AddAudioButton(fr.transform, disp, "▶", V(0.3f, -1.05f, 0.035f), "ToggleVoiceover");
-            AddAudioButton(fr.transform, disp, "🔁", V(0.55f, -1.05f, 0.035f), "RestartVoiceover");
+            // Simple 3D Audio Buttons (inside desc box, bottom row)
+            AddAudioButton(fr.transform, disp, "▶", V(1.2f, -0.72f, 0.035f), "ToggleVoiceover");
+            AddAudioButton(fr.transform, disp, "🔁", V(1.4f, -0.72f, 0.035f), "RestartVoiceover");
 
             so.ApplyModifiedProperties();
 
