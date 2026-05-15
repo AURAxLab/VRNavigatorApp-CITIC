@@ -82,7 +82,7 @@ namespace VRNavigator.UI
             }
 
             if (startButtonText != null)
-                startButtonText.text = "▶  Iniciar Recorrido";
+                startButtonText.text = ">  Iniciar Recorrido";
 
             // Quick locomotion dropdown
             if (locomotionDropdown != null)
@@ -145,7 +145,7 @@ namespace VRNavigator.UI
         {
             _isVisible = true;
             if (menuRoot != null) menuRoot.SetActive(true);
-            if (startButtonText != null) startButtonText.text = "▶  Continuar Recorrido";
+            if (startButtonText != null) startButtonText.text = ">  Continuar Recorrido";
             StartCoroutine(FadeIn());
         }
 

@@ -39,4 +39,4 @@ Una plataforma de Realidad Virtual (VR) altamente optimizada, Data-Driven y proc
 - `Assets/Resources/Decorations/`: Albergue de los Prefabs procedimentales autogenerados de mobiliario.
 
 ## 📖 Instrucciones de Extensión
-Revisar el documento **[STUDENT_GUIDE.md](STUDENT_GUIDE.md)** en este mismo directorio para obtener el tutorial comprensivo paso a paso de cómo añadir o remover salas y eventos.
+Revisar la **[📖 Guía Completa para Estudiantes](docs/STUDENT_GUIDE.html)** para obtener el tutorial comprensivo paso a paso: desde instalar Unity, personalizar contenido, compilar para Quest 3, hasta operar los anteojos en una demostración.

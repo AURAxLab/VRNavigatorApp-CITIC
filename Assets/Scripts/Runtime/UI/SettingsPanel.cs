@@ -290,7 +290,7 @@ namespace VRNavigator.UI
                 if (buttonText != null)
                 {
                     bool isCurrent = manager.CurrentHall?.hallId == hall.hallId;
-                    string prefix = isCurrent ? "▶ " : "  ";
+                    string prefix = isCurrent ? "> " : "  ";
                     buttonText.text = $"{prefix}{hall.displayName}";
                 }
 

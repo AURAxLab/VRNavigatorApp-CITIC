@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Navigator - Guia Completa</title>
+<style>
+:root{--bg:#0f1117;--card:#1a1d27;--border:#2a2d3a;--text:#e4e4e7;--muted:#9ca3af;--accent:#6366f1;--gold:#f59e0b;--green:#10b981;--red:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding:2rem}
+.c{max-width:900px;margin:0 auto}
+h1{font-size:2.2rem;text-align:center;background:linear-gradient(135deg,var(--accent),#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem}
+.sub{text-align:center;color:var(--muted);margin-bottom:2rem;font-size:.95rem}
+h2{color:var(--accent);font-size:1.4rem;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+h3{color:var(--gold);font-size:1.1rem;margin:1.5rem 0 .5rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:1rem 0}
+.aw,.ai,.ad{border-left:4px solid;padding:1rem;border-radius:0 8px 8px 0;margin:1rem 0;font-size:.9rem}
+.aw{background:#f59e0b15;border-color:var(--gold)}.ai{background:#6366f115;border-color:var(--accent)}.ad{background:#ef444415;border-color:var(--red)}
+pre{background:#0d0d12;border:1px solid var(--border);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.85rem;margin:.8rem 0}
+code{font-family:Consolas,monospace;color:#a5b4fc}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+th{background:var(--accent);color:#fff;padding:.6rem .8rem;text-align:left}
+td{padding:.5rem .8rem;border-bottom:1px solid var(--border)}
+ol,ul{padding-left:1.5rem;margin:.5rem 0}li{margin:.4rem 0}
+a{color:var(--accent)}
+.toc{columns:2}.toc a{display:block;padding:.3rem 0;color:var(--text)}
+@media(max-width:600px){body{padding:1rem}.toc{columns:1}h1{font-size:1.6rem}}
+</style></head><body><div class="c">
+<h1>VR Navigator &mdash; Guia Completa</h1>
+<p class="sub">De Cero a Quest 3 &bull; Para desarrolladores sin experiencia en Unity/VR<br>
+<small>Unity 6000.3.11f1 &bull; URP &bull; Meta OpenXR &bull; Quest 3/3s &bull; AURAxLab, CITIC/ECCI, UCR</small></p>
+<div class="card"><h3 style="margin-top:0">Tabla de Contenidos</h3>
+<div class="toc">
+<a href="#s1">1. Instalar Unity</a><a href="#s2">2. Descargar el proyecto</a><a href="#s3">3. Abrir en Unity</a>
+<a href="#s4">4. Reemplazar fotos y textos</a><a href="#s5">5. Agregar audios</a><a href="#s6">6. Cambiar textos UI</a>
+<a href="#s7">7. Compilar para Quest 3</a><a href="#s8">8. Configurar Quest 3</a><a href="#s9">9. Instalar la app</a>
+<a href="#s10">10. Abrir en Quest 3</a><a href="#s11">11. Resetear experiencia</a><a href="#s12">12. Troubleshooting</a>
+</div></div>
+
+<h2 id="s1">1. Instalar Unity y Dependencias</h2>
+<div class="card">
+<h3>1.1 Unity Hub</h3>
+<ol>
+<li>Descargar <strong>Unity Hub</strong> de <a href="https://unity.com/download">unity.com/download</a></li>
+<li>Instalar y crear una cuenta Unity gratuita</li>
+</ol>
+<h3>1.2 Unity 6 LTS</h3>
+<ol>
+<li>En Unity Hub &rarr; <strong>Installs</strong> &rarr; <strong>Install Editor</strong></li>
+<li>Buscar <strong>Unity 6000.3.11f1</strong> (o la mas reciente 6000.3.x)</li>
+<li><strong>IMPORTANTE:</strong> Marcar estos modulos:
+<ul><li>&check; <strong>Android Build Support</strong></li><li>&check; &rarr; OpenJDK</li><li>&check; &rarr; Android SDK &amp; NDK Tools</li></ul></li>
+<li>Click <strong>Install</strong> (10-20 min)</li>
+</ol>
+<div class="aw"><b>&#9888; Advertencia</b>Sin los modulos de Android NO podras compilar para Quest 3. Podes agregarlos despues: Unity Hub &rarr; Installs &rarr; &#9881; &rarr; Add Modules.</div>
+<h3>1.3 Software adicional</h3>
+<table><tr><th>Software</th><th>Para que</th><th>Donde</th></tr>
+<tr><td>Git</td><td>Clonar el proyecto</td><td><a href="https://git-scm.com">git-scm.com</a></td></tr>
+<tr><td>Git LFS</td><td>Archivos grandes</td><td><code>git lfs install</code></td></tr>
+<tr><td>Meta Horizon (celular)</td><td>Developer Mode en Quest</td><td>App Store / Google Play</td></tr>
+</table>
+</div>
+
+<h2 id="s2">2. Descargar el Proyecto</h2>
+<div class="card">
+<h3>Opcion A: Git (recomendado)</h3>
+<pre><code>cd C:\MisProyectos
+git lfs install
+git clone &lt;URL_DEL_REPOSITORIO&gt; VRNavigatorApp-CITIC</code></pre>
+<h3>Opcion B: ZIP</h3>
+<ol><li>En GitHub &rarr; Code &rarr; Download ZIP</li><li>Descomprimir en <code>C:\MisProyectos\VRNavigatorApp-CITIC</code></li></ol>
+<div class="ad"><b>&#9888; Cuidado</b>La ruta NO debe tener espacios ni caracteres especiales. Usar algo como <code>C:\Proyectos\VRNavigatorApp</code></div>
+</div>
+
+<h2 id="s3">3. Abrir el Proyecto en Unity</h2>
+<div class="card">
+<ol>
+<li>Abrir <strong>Unity Hub</strong> &rarr; <strong>Open</strong></li>
+<li>Navegar a la carpeta <code>VRNavigatorApp-CITIC</code> y seleccionarla</li>
+<li>Click en el proyecto para abrirlo (<strong>primera vez tarda 5-15 min</strong>)</li>
+<li>Esperar a que diga "Ready" en la barra inferior</li>
+</ol>
+<h3>Generar la escena</h3>
+<ol>
+<li>Menu: <strong>VR Navigator &rarr; &#128640; Construir Galeria Final Perfecta</strong></li>
+<li>Esperar el dialogo de confirmacion</li>
+<li>La escena <code>Gallery_Master.unity</code> se genera automaticamente</li>
+</ol>
+</div>
+
+<h2 id="s4">4. Reemplazar Fotos y Textos de los Eventos</h2>
+<div class="card">
+<p>Todo el contenido se controla desde <strong>un solo archivo JSON</strong>:</p>
+<pre><code>Assets/StreamingAssets/EventContent/gallery_manifest.json</code></pre>
+
+<h3>4.1 Reemplazar una imagen</h3>
+<ol>
+<li>Colocar la nueva imagen en: <code>Assets/StreamingAssets/EventContent/mi_foto.jpg</code></li>
+<li>Abrir <code>gallery_manifest.json</code> con cualquier editor de texto</li>
+<li>Buscar el evento por su <code>eventId</code> y cambiar <code>imagePath</code>:</li>
+</ol>
+<pre><code>{
+    "eventId": "computacion_ucr_1973",
+    "imagePath": "mi_nueva_foto.jpg",   &lt;-- CAMBIAR ESTO
+    ...
+}</code></pre>
+<div class="ai"><b>&#128161; Tip</b>Resolucion recomendada: 2048x1536 (4:3) o 2048x1152 (16:9). Formato JPG o PNG.</div>
+
+<h3>4.2 Cambiar textos de un evento</h3>
+<table><tr><th>Campo</th><th>Que es</th><th>Ejemplo</th></tr>
+<tr><td><code>title</code></td><td>Titulo grande</td><td>"Fundacion de la ECCI"</td></tr>
+<tr><td><code>dateDisplay</code></td><td>Fecha visible</td><td>"11 de marzo de 1981"</td></tr>
+<tr><td><code>description</code></td><td>Texto descriptivo (panel lateral)</td><td>"La ECCI fue fundada..."</td></tr>
+<tr><td><code>summary</code></td><td>Resumen corto</td><td>"Nace la ECCI."</td></tr>
+</table>
+
+<h3>4.3 Posicionar un evento</h3>
+<table><tr><th>Campo</th><th>Valores</th><th>Significado</th></tr>
+<tr><td><code>hallId</code></td><td><code>"origenes"</code>, <code>"fundacion_citic"</code>, <code>"lineas_investigacion"</code>, <code>"impacto_proyeccion"</code></td><td>En cual salon va</td></tr>
+<tr><td><code>wallSide</code></td><td><code>0</code> = izquierda, <code>1</code> = derecha</td><td>En cual pared</td></tr>
+<tr><td><code>positionIndex</code></td><td><code>0, 1, 2</code></td><td>Orden (0 = cerca de entrada)</td></tr>
+</table>
+<div class="aw"><b>&#9888; Importante</b>Cada salon tiene 3 cuadros por pared (3 izq + 3 der = 6 por sala). Los <code>positionIndex</code> van de 0 a 2.</div>
+
+<h3>4.4 Ejemplo completo de evento</h3>
+<pre><code>{
+    "eventId": "mi_evento_nuevo",
+    "title": "Mi Evento Personalizado",
+    "dateDisplay": "2026",
+    "year": 2026,
+    "description": "Descripcion detallada...",
+    "summary": "Resumen corto.",
+    "mediaType": "photo",
+    "imagePath": "mi_foto.jpg",
+    "videoPath": "",
+    "videoAutoplay": false,
+    "videoLoop": false,
+    "voiceoverPath": "",
+    "additionalImages": [],
+    "narrationAudioPath": "",
+    "ambientAudioPath": "",
+    "hallId": "origenes",
+    "positionIndex": 0,
+    "wallSide": 0,
+    "tags": ["personalizado"],
+    "imageCredit": "Fuente"
+}</code></pre>
+
+<h3>4.5 Despues de cambiar el JSON</h3>
+<ol><li>Guardar <code>gallery_manifest.json</code></li>
+<li>Volver a Unity</li>
+<li>Ejecutar: <strong>VR Navigator &rarr; &#128640; Construir Galeria Final Perfecta</strong></li></ol>
+</div>
+
+<h2 id="s5">5. Agregar Audios (Voiceovers)</h2>
+<div class="card">
+<h3>Preparar el audio</h3>
+<ul><li><strong>Formato:</strong> OGG Vorbis (<code>.ogg</code>)</li>
+<li><strong>Duracion:</strong> 15-30 segundos</li>
+<li><strong>Herramienta:</strong> <a href="https://www.audacityteam.org/">Audacity</a> (gratis) &rarr; Exportar como OGG</li></ul>
+<h3>Colocar y vincular</h3>
+<ol><li>Poner el archivo en: <code>Assets/StreamingAssets/EventContent/voiceovers/mi_evento.ogg</code></li>
+<li>En el JSON del evento: <code>"voiceoverPath": "mi_evento.ogg"</code></li></ol>
+<div class="ai"><b>&#127911; En la galeria</b>Cada cuadro tiene botones &#9654; (play/pausa) y &#128257; (reiniciar). El audio es espacial 3D: suena mas fuerte cuando estas cerca.</div>
+</div>
+
+<h2 id="s6">6. Cambiar Textos de la Galeria (Salones, Instrucciones)</h2>
+<div class="card">
+<h3>Textos desde el JSON (facil)</h3>
+<table><tr><th>Texto</th><th>Campo en JSON</th><th>Donde aparece</th></tr>
+<tr><td>Nombre del salon</td><td><code>halls[].displayName</code></td><td>Rotulo sobre la puerta</td></tr>
+<tr><td>Periodo</td><td><code>halls[].eraPeriod</code></td><td>Subtitulo del rotulo</td></tr>
+<tr><td>Titulo del evento</td><td><code>events[].title</code></td><td>Placa bajo el cuadro</td></tr>
+<tr><td>Fecha</td><td><code>events[].dateDisplay</code></td><td>Bajo el titulo</td></tr>
+<tr><td>Descripcion</td><td><code>events[].description</code></td><td>Panel blanco lateral</td></tr>
+</table>
+
+<h3>Textos en el codigo C# (requiere editar)</h3>
+<p>Archivo: <code>Assets/Scripts/Editor/FinalGalleryBuilder.cs</code></p>
+<table><tr><th>Texto</th><th>Metodo en el C#</th><th>Linea aprox.</th></tr>
+<tr><td>Cartel de bienvenida (lobby)</td><td><code>MakeWelcomeSign()</code></td><td>~569</td></tr>
+<tr><td>Cartel de controles</td><td><code>MakeTutorialSign()</code></td><td>~592</td></tr>
+<tr><td>Titulo general galeria</td><td><code>galleryTitle</code> en JSON</td><td>Linea 1 del JSON</td></tr>
+</table>
+<div class="ai"><b>&#128221; Nota</b>Despues de editar el C#, Unity recompila automaticamente (~5 seg). Luego ejecutar <strong>VR Navigator &rarr; &#128640; Construir Galeria Final Perfecta</strong>.</div>
+</div>
+
+<h2 id="s7">7. Compilar para Quest 3</h2>
+<div class="card">
+<ol>
+<li><strong>File &rarr; Build Profiles</strong> &rarr; seleccionar <strong>Android</strong> &rarr; <strong>Switch Platform</strong> (primera vez tarda 2-5 min)</li>
+<li>Verificar: <strong>Edit &rarr; Project Settings &rarr; XR Plug-in Management</strong> &rarr; tab Android &rarr; OpenXR &check; &rarr; Meta XR &check;</li>
+<li>Verificar que <code>Gallery_Master</code> este en <strong>Scenes in Build</strong></li>
+<li>Conectar Quest 3 por USB-C</li>
+<li><strong>File &rarr; Build and Run</strong> (Ctrl+B) &rarr; elegir donde guardar el APK</li>
+<li>Esperar 3-10 min. La app se instala y abre automaticamente</li>
+</ol>
+<div class="ad"><b>&#9888; Si falla el build</b>Ir a Edit &rarr; Preferences &rarr; External Tools y verificar que JDK, SDK y NDK estan configurados.</div>
+</div>
+
+<h2 id="s8">8. Configurar Quest 3 como Developer</h2>
+<div class="card">
+<h3>8.1 Cuenta de desarrollador</h3>
+<ol><li>Ir a <a href="https://developer.oculus.com/">developer.oculus.com</a></li>
+<li>Crear una <strong>organizacion</strong> (cualquier nombre)</li>
+<li>Aceptar terminos de desarrollador</li></ol>
+
+<h3>8.2 Developer Mode</h3>
+<ol><li>Instalar <strong>Meta Horizon</strong> en el celular</li>
+<li>Iniciar sesion con la <strong>misma cuenta Meta</strong> del Quest</li>
+<li><strong>Dispositivos</strong> &rarr; tu Quest 3 &rarr; <strong>Configuracion</strong> &rarr; <strong>Modo desarrollador</strong> &rarr; Activar &check;</li>
+<li>Reiniciar el Quest 3</li></ol>
+
+<h3>8.3 USB Debugging</h3>
+<ol><li>Conectar Quest por USB-C</li>
+<li>Ponerse el Quest &rarr; aceptar dialogo <strong>"Permitir depuracion USB"</strong></li>
+<li>Marcar <strong>"Siempre permitir"</strong> &check;</li></ol>
+
+<h3>8.4 Verificar conexion</h3>
+<pre><code>adb devices
+# Debe mostrar: 1WMHH815TXXXXX    device</code></pre>
+<div class="ai"><b>&#128161; Donde esta adb?</b>En: <code>C:\Program Files\Unity\Hub\Editor\6000.3.11f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\</code></div>
+</div>
+
+<h2 id="s9">9. Instalar la App en el Quest 3</h2>
+<div class="card">
+<table><tr><th>Metodo</th><th>Como</th></tr>
+<tr><td><strong>Build and Run</strong> (mas facil)</td><td>Unity lo instala automaticamente al compilar (seccion 7)</td></tr>
+<tr><td><strong>ADB manual</strong></td><td><code>adb install -r "C:\ruta\VRNavigator.apk"</code></td></tr>
+<tr><td><strong>SideQuest</strong> (GUI)</td><td>Descargar <a href="https://sidequestvr.com/">SideQuest</a> &rarr; arrastrar el .apk</td></tr>
+</table>
+</div>
+
+<h2 id="s10">10. Abrir la App en el Quest 3</h2>
+<div class="card">
+<ol>
+<li>Ponerse el Quest 3</li>
+<li>Presionar boton <strong>Meta/Oculus</strong> &rarr; <strong>Biblioteca de apps</strong></li>
+<li>Cambiar filtro a <strong>"Fuentes desconocidas"</strong> (esquina superior derecha)</li>
+<li>Buscar <strong>"VRNavigatorApp-CITIC"</strong> y abrir</li>
+</ol>
+<div class="aw"><b>&#9888; Importante</b>Las apps por USB NO aparecen en la biblioteca normal. Siempre buscar en <strong>"Fuentes desconocidas"</strong> (Unknown Sources).</div>
+
+<h3>Controles</h3>
+<table><tr><th>Accion</th><th>Quest 3</th><th>Teclado (Editor)</th></tr>
+<tr><td>Moverse</td><td>Joystick izquierdo</td><td>WASD</td></tr>
+<tr><td>Correr</td><td>Joystick al maximo</td><td>Shift</td></tr>
+<tr><td>Teletransportarse</td><td>Gatillo (trigger)</td><td>Click izquierdo</td></tr>
+<tr><td>Menu opciones</td><td>Boton Menu &#9776;</td><td>Tab</td></tr>
+<tr><td>Audio evento</td><td>Apuntar y click &#9654;</td><td>Click</td></tr>
+</table>
+</div>
+
+<h2 id="s11">11. Resetear la Experiencia</h2>
+<div class="card">
+<p><strong>Para pasar los anteojos a otra persona:</strong></p>
+<table><tr><th>Opcion</th><th>Como</th><th>Que hace</th></tr>
+<tr><td><strong>1. Menu del juego</strong> (recomendado)</td><td>Boton Menu &#9776; &rarr; Reiniciar</td><td>Recarga la escena, vuelve al lobby</td></tr>
+<tr><td><strong>2. Re-centrar Quest</strong></td><td>Mantener boton Meta ~2 seg</td><td>Re-centra la vista (no reinicia app)</td></tr>
+<tr><td><strong>3. Cerrar y reabrir</strong></td><td>Boton Meta &rarr; Cerrar app</td><td>Reset completo</td></tr>
+</table>
+<div class="ai"><b>&#128161; Para demos con muchas personas</b>Lo mas rapido es <strong>Opcion 1</strong> (Menu &rarr; Reiniciar). El jugador aparece en el lobby mirando el cartel de bienvenida.</div>
+</div>
+
+<h2 id="s12">12. Tips y Troubleshooting</h2>
+<div class="card">
+<h3>Probar sin Quest (en el Editor)</h3>
+<ol><li>Abrir <code>Gallery_Master.unity</code></li>
+<li>Presionar &#9654; Play</li>
+<li>WASD para moverse, mouse para mirar, Tab para menu</li></ol>
+
+<h3>Estructura de archivos</h3>
+<pre><code>VRNavigatorApp-CITIC/
+  Assets/
+    StreamingAssets/EventContent/
+      gallery_manifest.json    &lt;-- ARCHIVO PRINCIPAL
+      *.jpg / *.png            &lt;-- Imagenes
+      voiceovers/*.ogg         &lt;-- Audios
+    Scripts/Editor/
+      FinalGalleryBuilder.cs   &lt;-- Genera la galeria
+    Scenes/
+      Gallery_Master.unity     &lt;-- Escena generada</code></pre>
+
+<h3>Errores comunes</h3>
+<table><tr><th>Problema</th><th>Causa</th><th>Solucion</th></tr>
+<tr><td>Scripts no compilan</td><td>Faltan paquetes XR</td><td>Window &rarr; Package Manager &rarr; XR Interaction Toolkit</td></tr>
+<tr><td>Materiales rosados</td><td>Shaders URP</td><td>Edit &rarr; Rendering &rarr; Upgrade Materials</td></tr>
+<tr><td>Quest no detectado</td><td>USB debug off</td><td>Ponerse Quest &rarr; aceptar dialogo USB</td></tr>
+<tr><td>Build falla Android SDK</td><td>Modulo no instalado</td><td>Unity Hub &rarr; Installs &rarr; Add Modules</td></tr>
+<tr><td>App no aparece</td><td>Lugar equivocado</td><td>Biblioteca &rarr; Fuentes desconocidas</td></tr>
+<tr><td>JSON parse error</td><td>Sintaxis JSON</td><td>Validar en <a href="https://jsonlint.com">jsonlint.com</a></td></tr>
+</table>
+</div>
+
+<div style="text-align:center;margin:3rem 0;color:var(--muted);font-size:.85rem">
+<p>VR Navigator &bull; CITIC/ECCI &bull; Universidad de Costa Rica &bull; AURAxLab</p>
+<p>Alexander Barquero Elizondo, Ph.D.</p>
+</div>
+
+</div></body></html>

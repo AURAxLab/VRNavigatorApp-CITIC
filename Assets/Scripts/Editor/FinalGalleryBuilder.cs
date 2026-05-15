@@ -244,7 +244,7 @@ namespace VRNavigator.Editor
             PlacePrefab(pUCRSign, lobby, new Vector3(-2.18f, 0.24f, 4.933f), Quaternion.Euler(0, 90, 0));
             // ─── Flower Stands (Asset Store — replacing procedural planters) ───
             PlacePrefab(Pick(flowerStands, 0), lobby, new Vector3(lobW/2 - 1.5f, 0, lobD/2), Quaternion.Euler(0, -90, 0));
-            PlacePrefab(Pick(flowerPlants, 2), lobby, new Vector3(lobW/2 - 1.5f, 0.6f, lobD/2), Quaternion.Euler(0, 45, 0));
+            PlacePrefab(Pick(flowerPlants, 2), lobby, new Vector3(lobW/2 - 1.5f, StandTopY(0), lobD/2), Quaternion.Euler(0, 45, 0));
 
             // ─── Ornamental Plants (Asset Store — replacing procedural plants) ───
             PlacePrefab(Pick(flowerPlants, 0), lobby, new Vector3(-4.534f, -0.003f, 0.765f), Quaternion.identity);
@@ -337,9 +337,9 @@ namespace VRNavigator.Editor
                 // ─── Ornamental Flowers & Stones (Asset Store) ───────────
                 // Flower stands at entrance corners (replacing procedural planters)
                 PlacePrefab(Pick(flowerStands, hIdx), rm, V(-hw+.8f, 0, 0.5f), Quaternion.identity);
-                PlacePrefab(Pick(flowerPlants, hIdx + 3), rm, V(-hw+.8f, 0.6f, 0.5f), Quaternion.Euler(0, hIdx * 30, 0));
+                PlacePrefab(Pick(flowerPlants, hIdx + 3), rm, V(-hw+.8f, StandTopY(hIdx), 0.5f), Quaternion.Euler(0, hIdx * 30, 0));
                 PlacePrefab(Pick(flowerStands, hIdx + 1), rm, V(hw-.8f, 0, 0.5f), Quaternion.identity);
-                PlacePrefab(Pick(flowerPlants, hIdx + 4), rm, V(hw-.8f, 0.6f, 0.5f), Quaternion.Euler(0, hIdx * 55, 0));
+                PlacePrefab(Pick(flowerPlants, hIdx + 4), rm, V(hw-.8f, StandTopY(hIdx + 1), 0.5f), Quaternion.Euler(0, hIdx * 55, 0));
                 // Decorative stones near entrance
                 PlaceStone(Pick(stoneMeshes, hIdx), stoneMat, rm, V(-hw+1.5f, 0, 0.3f), Quaternion.Euler(0, hIdx * 45f, 0), 0.3f);
                 PlaceStone(Pick(stoneMeshes, hIdx + 2), stoneMat, rm, V(hw-1.5f, 0, 0.3f), Quaternion.Euler(0, hIdx * 60f + 20f, 0), 0.25f);
@@ -394,18 +394,7 @@ namespace VRNavigator.Editor
                         .transform.localRotation = Quaternion.Euler(0, -90, 0);
                 }
 
-                // ─── Gamification: Interactive Servers ───────────────────
-                if (hall.hallId == "origenes")
-                {
-                    var pcGrp = new GameObject("InteractiveServerGrp");
-                    pcGrp.transform.SetParent(rm);
-                    pcGrp.transform.localPosition = V(hw - 1.5f, 0.5f, d/2f);
-                    
-                    var sv = Prim("TheServer", PrimitiveType.Cube, pcGrp.transform, Vector3.zero, V(0.6f, 1f, 0.8f), Lit(new Color(0.2f,0.22f,0.25f), 0.2f));
-                    Prim("TapeDr", PrimitiveType.Cube, sv.transform, V(0, 0.3f, -0.4f), V(0.4f, 0.2f, 0.1f), Lit(new Color(0.05f, 0.05f, 0.05f), 0.2f));
-                    var ledLight = Prim("LED", PrimitiveType.Cube, sv.transform, V(0.15f, 0.35f, -0.45f), V(0.02f, 0.02f, 0.02f), Emissive(Color.red, 2f));
-                    sv.AddComponent<InteractiveServer>();
-                }
+                // Note: InteractiveServer removed — was rendering as an obstructive grey cube
 
                 // ─── Frames ──────────────────────────────────────────────
                 var leftE = new List<VRNavigator.Data.EventData>();
@@ -665,9 +654,9 @@ namespace VRNavigator.Editor
 
             // ─── Flower stands with pots on top ─────────────────────────
             PlacePrefab(Pick(stands, 0), garden.transform, V(-0.2f, 0.06f, 0.6f),  Quaternion.Euler(0, 20, 0));
-            PlacePrefab(Pick(plants, 2), garden.transform, V(-0.2f, 0.65f, 0.6f),  Quaternion.Euler(0, 50, 0));
+            PlacePrefab(Pick(plants, 2), garden.transform, V(-0.2f, 0.06f + StandTopY(0), 0.6f),  Quaternion.Euler(0, 50, 0));
             PlacePrefab(Pick(stands, 1), garden.transform, V( 1.0f, 0.06f, -0.7f), Quaternion.Euler(0, -55, 0));
-            PlacePrefab(Pick(plants, 4), garden.transform, V( 1.0f, 0.65f, -0.7f), Quaternion.Euler(0, 135, 0));
+            PlacePrefab(Pick(plants, 4), garden.transform, V( 1.0f, 0.06f + StandTopY(1), -0.7f), Quaternion.Euler(0, 135, 0));
 
             // ─── Decorative stones (dense natural scatter) ───────────────
             PlaceStone(Pick(stones, 0), stoneMat, garden.transform, V(-1.7f, 0.06f, -1.5f), Quaternion.Euler(0,  20, 5),  0.35f);
@@ -888,6 +877,16 @@ namespace VRNavigator.Editor
         {
             if (arr == null || arr.Length == 0) return default;
             return arr[idx % arr.Length];
+        }
+
+        /// <summary>
+        /// Returns the Y height to place a flower pot ON TOP of a flower stand.
+        /// Stand 01 (idx%2==0) is the short bistro stand (~0.35m top).
+        /// Stand 02 (idx%2==1) is the tall stand (~0.6m top).
+        /// </summary>
+        static float StandTopY(int standIdx)
+        {
+            return (standIdx % 2 == 0) ? 0.25f : 0.6f;
         }
 
         // ═══════════════════════════════════════════════════════════════════
